@@ -11,24 +11,24 @@ import (
 // SimpleSearchParam is a type within the MatchmakeExtension protocol
 type SimpleSearchParam struct {
 	types.Structure
-	Unknown     types.UInt32
-	Unknown2    types.PID
+	ObjectID    types.UInt32
+	OwnerPID    types.PID
 	Conditions  types.List[SimpleSearchCondition]
-	Unknown3    types.String
+	Code        types.String
 	ResultRange types.ResultRange
-	Unknown4    types.DateTime
+	Datetime    types.DateTime
 }
 
 // WriteTo writes the SimpleSearchParam to the given writable
 func (ssp SimpleSearchParam) WriteTo(writable types.Writable) {
 	contentWritable := writable.CopyNew()
 
-	ssp.Unknown.WriteTo(contentWritable)
-	ssp.Unknown2.WriteTo(contentWritable)
+	ssp.ObjectID.WriteTo(contentWritable)
+	ssp.OwnerPID.WriteTo(contentWritable)
 	ssp.Conditions.WriteTo(contentWritable)
-	ssp.Unknown3.WriteTo(contentWritable)
+	ssp.Code.WriteTo(contentWritable)
 	ssp.ResultRange.WriteTo(contentWritable)
-	ssp.Unknown4.WriteTo(contentWritable)
+	ssp.Datetime.WriteTo(contentWritable)
 
 	content := contentWritable.Bytes()
 
@@ -43,28 +43,28 @@ func (ssp *SimpleSearchParam) ExtractFrom(readable types.Readable) error {
 		return fmt.Errorf("failed to extract SimpleSearchParam header. %s", err.Error())
 	}
 
-	if err := ssp.Unknown.ExtractFrom(readable); err != nil {
-		return fmt.Errorf("failed to extract SimpleSearchParam.Unknown. %s", err.Error())
+	if err := ssp.ObjectID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract SimpleSearchParam.ObjectID. %s", err.Error())
 	}
 
-	if err := ssp.Unknown2.ExtractFrom(readable); err != nil {
-		return fmt.Errorf("failed to extract SimpleSearchParam.Unknown2. %s", err.Error())
+	if err := ssp.OwnerPID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract SimpleSearchParam.OwnerPID. %s", err.Error())
 	}
 
 	if err := ssp.Conditions.ExtractFrom(readable); err != nil {
 		return fmt.Errorf("failed to extract SimpleSearchParam.Conditions. %s", err.Error())
 	}
 
-	if err := ssp.Unknown3.ExtractFrom(readable); err != nil {
-		return fmt.Errorf("failed to extract SimpleSearchParam.Unknown3. %s", err.Error())
+	if err := ssp.Code.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract SimpleSearchParam.Code. %s", err.Error())
 	}
 
 	if err := ssp.ResultRange.ExtractFrom(readable); err != nil {
 		return fmt.Errorf("failed to extract SimpleSearchParam.ResultRange. %s", err.Error())
 	}
 
-	if err := ssp.Unknown4.ExtractFrom(readable); err != nil {
-		return fmt.Errorf("failed to extract SimpleSearchParam.Unknown4. %s", err.Error())
+	if err := ssp.Datetime.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract SimpleSearchParam.Datetime. %s", err.Error())
 	}
 
 	return nil
@@ -75,12 +75,12 @@ func (ssp SimpleSearchParam) Copy() types.RVType {
 	copied := NewSimpleSearchParam()
 
 	copied.StructureVersion = ssp.StructureVersion
-	copied.Unknown = ssp.Unknown.Copy().(types.UInt32)
-	copied.Unknown2 = ssp.Unknown2.Copy().(types.PID)
+	copied.ObjectID = ssp.ObjectID.Copy().(types.UInt32)
+	copied.OwnerPID = ssp.OwnerPID.Copy().(types.PID)
 	copied.Conditions = ssp.Conditions.Copy().(types.List[SimpleSearchCondition])
-	copied.Unknown3 = ssp.Unknown3.Copy().(types.String)
+	copied.Code = ssp.Code.Copy().(types.String)
 	copied.ResultRange = ssp.ResultRange.Copy().(types.ResultRange)
-	copied.Unknown4 = ssp.Unknown4.Copy().(types.DateTime)
+	copied.Datetime = ssp.Datetime.Copy().(types.DateTime)
 
 	return copied
 }
@@ -97,11 +97,11 @@ func (ssp SimpleSearchParam) Equals(o types.RVType) bool {
 		return false
 	}
 
-	if !ssp.Unknown.Equals(other.Unknown) {
+	if !ssp.ObjectID.Equals(other.ObjectID) {
 		return false
 	}
 
-	if !ssp.Unknown2.Equals(other.Unknown2) {
+	if !ssp.OwnerPID.Equals(other.OwnerPID) {
 		return false
 	}
 
@@ -109,7 +109,7 @@ func (ssp SimpleSearchParam) Equals(o types.RVType) bool {
 		return false
 	}
 
-	if !ssp.Unknown3.Equals(other.Unknown3) {
+	if !ssp.Code.Equals(other.Code) {
 		return false
 	}
 
@@ -117,7 +117,7 @@ func (ssp SimpleSearchParam) Equals(o types.RVType) bool {
 		return false
 	}
 
-	return ssp.Unknown4.Equals(other.Unknown4)
+	return ssp.Datetime.Equals(other.Datetime)
 }
 
 // CopyRef copies the current value of the SimpleSearchParam
@@ -147,12 +147,12 @@ func (ssp SimpleSearchParam) FormatToString(indentationLevel int) string {
 	var b strings.Builder
 
 	b.WriteString("SimpleSearchParam{\n")
-	fmt.Fprintf(&b, "%sUnknown: %s,\n", indentationValues, ssp.Unknown)
-	fmt.Fprintf(&b, "%sUnknown2: %s,\n", indentationValues, ssp.Unknown2.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sObjectID: %s,\n", indentationValues, ssp.ObjectID)
+	fmt.Fprintf(&b, "%sOwnerPID: %s,\n", indentationValues, ssp.OwnerPID.FormatToString(indentationLevel+1))
 	fmt.Fprintf(&b, "%sConditions: %s,\n", indentationValues, ssp.Conditions)
-	fmt.Fprintf(&b, "%sUnknown3: %s,\n", indentationValues, ssp.Unknown3)
+	fmt.Fprintf(&b, "%sCode: %s,\n", indentationValues, ssp.Code)
 	fmt.Fprintf(&b, "%sResultRange: %s,\n", indentationValues, ssp.ResultRange.FormatToString(indentationLevel+1))
-	fmt.Fprintf(&b, "%sUnknown4: %s,\n", indentationValues, ssp.Unknown4.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sDatetime: %s,\n", indentationValues, ssp.Datetime.FormatToString(indentationLevel+1))
 	fmt.Fprintf(&b, "%s}", indentationEnd)
 
 	return b.String()
@@ -161,12 +161,12 @@ func (ssp SimpleSearchParam) FormatToString(indentationLevel int) string {
 // NewSimpleSearchParam returns a new SimpleSearchParam
 func NewSimpleSearchParam() SimpleSearchParam {
 	return SimpleSearchParam{
-		Unknown:     types.NewUInt32(0),
-		Unknown2:    types.NewPID(0),
+		ObjectID:    types.NewUInt32(0),
+		OwnerPID:    types.NewPID(0),
 		Conditions:  types.NewList[SimpleSearchCondition](),
-		Unknown3:    types.NewString(""),
+		Code:        types.NewString(""),
 		ResultRange: types.NewResultRange(),
-		Unknown4:    types.NewDateTime(0),
+		Datetime:    types.NewDateTime(0),
 	}
 
 }

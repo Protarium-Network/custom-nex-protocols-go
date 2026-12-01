@@ -6,7 +6,7 @@ import (
 
 	nex "github.com/PretendoNetwork/nex-go/v2"
 	"github.com/PretendoNetwork/nex-go/v2/types"
-	"github.com/PretendoNetwork/nex-protocols-go/v2/globals"
+	"github.com/ProtariumNetwork/nex-protocols-go/v2/globals"
 )
 
 func (protocol *Protocol) handleGetActionsCompletedCount(packet nex.PacketInterface) {

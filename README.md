@@ -3,7 +3,7 @@
 
 [![GoDoc](https://godoc.org/github.com/PretendoNetwork/nex-protocols-go/v2?status.svg)](https://godoc.org/github.com/PretendoNetwork/nex-protocols-go/v2)
 
-### Other NEX libraries
+### Other Original NEX libraries
 [nex-go](https://github.com/PretendoNetwork/nex-go/v2) - Barebones NEX/PRUDP server implementation
 
 [nex-protocols-common-go](https://github.com/PretendoNetwork/nex-protocols-common-go) - NEX protocols used by many games with premade handlers and a high level API
@@ -24,7 +24,7 @@ package main
 
 import (
 	nex "github.com/PretendoNetwork/nex-go/v2"
-	ticket_granting "github.com/ProtariumNetwork/nex-protocols-go/v2/ticket-granting"
+	ticket_granting "github.com/ProtariumNetwork/nex-protocols-go/v2/quazal/ticket-granting"
 )
 
 var nexServer *nex.PRUDPServer

@@ -1,0 +1,138 @@
+// Package types implements all the types used by the ServiceItem protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// ServiceItemGetLawMessageParam is a type within the ServiceItem protocol
+type ServiceItemGetLawMessageParam struct {
+	types.Structure
+	Language types.String
+	UniqueID types.UInt32
+	Platform types.UInt8 // * Revision 1
+}
+
+// WriteTo writes the ServiceItemGetLawMessageParam to the given writable
+func (siglmp ServiceItemGetLawMessageParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	siglmp.Language.WriteTo(contentWritable)
+	siglmp.UniqueID.WriteTo(contentWritable)
+
+	if siglmp.StructureVersion >= 1 {
+		siglmp.Platform.WriteTo(contentWritable)
+	}
+
+	content := contentWritable.Bytes()
+
+	siglmp.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the ServiceItemGetLawMessageParam from the given readable
+func (siglmp *ServiceItemGetLawMessageParam) ExtractFrom(readable types.Readable) error {
+	if err := siglmp.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemGetLawMessageParam header. %s", err.Error())
+	}
+
+	if err := siglmp.Language.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemGetLawMessageParam.Language. %s", err.Error())
+	}
+
+	if err := siglmp.UniqueID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemGetLawMessageParam.UniqueID. %s", err.Error())
+	}
+
+	if siglmp.StructureVersion >= 1 {
+		if err := siglmp.Platform.ExtractFrom(readable); err != nil {
+			return fmt.Errorf("failed to extract ServiceItemGetLawMessageParam.Platform. %s", err.Error())
+		}
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of ServiceItemGetLawMessageParam
+func (siglmp ServiceItemGetLawMessageParam) Copy() types.RVType {
+	copied := NewServiceItemGetLawMessageParam()
+
+	copied.StructureVersion = siglmp.StructureVersion
+	copied.Language = siglmp.Language.Copy().(types.String)
+	copied.UniqueID = siglmp.UniqueID.Copy().(types.UInt32)
+	copied.Platform = siglmp.Platform.Copy().(types.UInt8)
+
+	return copied
+}
+
+// Equals checks if the given ServiceItemGetLawMessageParam contains the same data as the current ServiceItemGetLawMessageParam
+func (siglmp ServiceItemGetLawMessageParam) Equals(o types.RVType) bool {
+	if _, ok := o.(ServiceItemGetLawMessageParam); !ok {
+		return false
+	}
+
+	other := o.(ServiceItemGetLawMessageParam)
+
+	if siglmp.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !siglmp.Language.Equals(other.Language) {
+		return false
+	}
+
+	if !siglmp.UniqueID.Equals(other.UniqueID) {
+		return false
+	}
+
+	return siglmp.Platform.Equals(other.Platform)
+}
+
+// CopyRef copies the current value of the ServiceItemGetLawMessageParam
+// and returns a pointer to the new copy
+func (siglmp ServiceItemGetLawMessageParam) CopyRef() types.RVTypePtr {
+	copied := siglmp.Copy().(ServiceItemGetLawMessageParam)
+	return &copied
+}
+
+// Deref takes a pointer to the ServiceItemGetLawMessageParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (siglmp *ServiceItemGetLawMessageParam) Deref() types.RVType {
+	return *siglmp
+}
+
+// String returns the string representation of the ServiceItemGetLawMessageParam
+func (siglmp ServiceItemGetLawMessageParam) String() string {
+	return siglmp.FormatToString(0)
+}
+
+// FormatToString pretty-prints the ServiceItemGetLawMessageParam using the provided indentation level
+func (siglmp ServiceItemGetLawMessageParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("ServiceItemGetLawMessageParam{\n")
+	fmt.Fprintf(&b, "%sLanguage: %s,\n", indentationValues, siglmp.Language)
+	fmt.Fprintf(&b, "%sUniqueID: %s,\n", indentationValues, siglmp.UniqueID)
+	fmt.Fprintf(&b, "%sPlatform: %s,\n", indentationValues, siglmp.Platform)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewServiceItemGetLawMessageParam returns a new ServiceItemGetLawMessageParam
+func NewServiceItemGetLawMessageParam() ServiceItemGetLawMessageParam {
+	return ServiceItemGetLawMessageParam{
+		Language: types.NewString(""),
+		UniqueID: types.NewUInt32(0),
+		Platform: types.NewUInt8(0),
+	}
+
+}

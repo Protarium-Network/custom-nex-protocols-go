@@ -1,0 +1,146 @@
+// Package types implements all the types used by the DataStore protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// DataStoreReqGetNotificationURLInfo is a type within the DataStore protocol
+type DataStoreReqGetNotificationURLInfo struct {
+	types.Structure
+	URL        types.String
+	Key        types.String
+	Query      types.String
+	RootCACert types.Buffer
+}
+
+// WriteTo writes the DataStoreReqGetNotificationURLInfo to the given writable
+func (dsrgnurli DataStoreReqGetNotificationURLInfo) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	dsrgnurli.URL.WriteTo(contentWritable)
+	dsrgnurli.Key.WriteTo(contentWritable)
+	dsrgnurli.Query.WriteTo(contentWritable)
+	dsrgnurli.RootCACert.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	dsrgnurli.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the DataStoreReqGetNotificationURLInfo from the given readable
+func (dsrgnurli *DataStoreReqGetNotificationURLInfo) ExtractFrom(readable types.Readable) error {
+	if err := dsrgnurli.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqGetNotificationURLInfo header. %s", err.Error())
+	}
+
+	if err := dsrgnurli.URL.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqGetNotificationURLInfo.URL. %s", err.Error())
+	}
+
+	if err := dsrgnurli.Key.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqGetNotificationURLInfo.Key. %s", err.Error())
+	}
+
+	if err := dsrgnurli.Query.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqGetNotificationURLInfo.Query. %s", err.Error())
+	}
+
+	if err := dsrgnurli.RootCACert.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqGetNotificationURLInfo.RootCACert. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of DataStoreReqGetNotificationURLInfo
+func (dsrgnurli DataStoreReqGetNotificationURLInfo) Copy() types.RVType {
+	copied := NewDataStoreReqGetNotificationURLInfo()
+
+	copied.StructureVersion = dsrgnurli.StructureVersion
+	copied.URL = dsrgnurli.URL.Copy().(types.String)
+	copied.Key = dsrgnurli.Key.Copy().(types.String)
+	copied.Query = dsrgnurli.Query.Copy().(types.String)
+	copied.RootCACert = dsrgnurli.RootCACert.Copy().(types.Buffer)
+
+	return copied
+}
+
+// Equals checks if the given DataStoreReqGetNotificationURLInfo contains the same data as the current DataStoreReqGetNotificationURLInfo
+func (dsrgnurli DataStoreReqGetNotificationURLInfo) Equals(o types.RVType) bool {
+	if _, ok := o.(DataStoreReqGetNotificationURLInfo); !ok {
+		return false
+	}
+
+	other := o.(DataStoreReqGetNotificationURLInfo)
+
+	if dsrgnurli.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !dsrgnurli.URL.Equals(other.URL) {
+		return false
+	}
+
+	if !dsrgnurli.Key.Equals(other.Key) {
+		return false
+	}
+
+	if !dsrgnurli.Query.Equals(other.Query) {
+		return false
+	}
+
+	return dsrgnurli.RootCACert.Equals(other.RootCACert)
+}
+
+// CopyRef copies the current value of the DataStoreReqGetNotificationURLInfo
+// and returns a pointer to the new copy
+func (dsrgnurli DataStoreReqGetNotificationURLInfo) CopyRef() types.RVTypePtr {
+	copied := dsrgnurli.Copy().(DataStoreReqGetNotificationURLInfo)
+	return &copied
+}
+
+// Deref takes a pointer to the DataStoreReqGetNotificationURLInfo
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (dsrgnurli *DataStoreReqGetNotificationURLInfo) Deref() types.RVType {
+	return *dsrgnurli
+}
+
+// String returns the string representation of the DataStoreReqGetNotificationURLInfo
+func (dsrgnurli DataStoreReqGetNotificationURLInfo) String() string {
+	return dsrgnurli.FormatToString(0)
+}
+
+// FormatToString pretty-prints the DataStoreReqGetNotificationURLInfo using the provided indentation level
+func (dsrgnurli DataStoreReqGetNotificationURLInfo) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("DataStoreReqGetNotificationURLInfo{\n")
+	fmt.Fprintf(&b, "%sURL: %s,\n", indentationValues, dsrgnurli.URL)
+	fmt.Fprintf(&b, "%sKey: %s,\n", indentationValues, dsrgnurli.Key)
+	fmt.Fprintf(&b, "%sQuery: %s,\n", indentationValues, dsrgnurli.Query)
+	fmt.Fprintf(&b, "%sRootCACert: %s,\n", indentationValues, dsrgnurli.RootCACert)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewDataStoreReqGetNotificationURLInfo returns a new DataStoreReqGetNotificationURLInfo
+func NewDataStoreReqGetNotificationURLInfo() DataStoreReqGetNotificationURLInfo {
+	return DataStoreReqGetNotificationURLInfo{
+		URL:        types.NewString(""),
+		Key:        types.NewString(""),
+		Query:      types.NewString(""),
+		RootCACert: types.NewBuffer(nil),
+	}
+
+}

@@ -1,0 +1,172 @@
+// Package types implements all the types used by the ServiceItem protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// ServiceItemListItem is a type within the ServiceItem protocol
+type ServiceItemListItem struct {
+	types.Structure
+	ItemCode            types.String
+	RegularPrice        ServiceItemAmount
+	TaxExcluded         types.Bool
+	InitialPurchaseOnly types.Bool
+	Limitation          ServiceItemLimitation
+	Attributes          types.List[ServiceItemAttribute]
+}
+
+// WriteTo writes the ServiceItemListItem to the given writable
+func (sili ServiceItemListItem) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	sili.ItemCode.WriteTo(contentWritable)
+	sili.RegularPrice.WriteTo(contentWritable)
+	sili.TaxExcluded.WriteTo(contentWritable)
+	sili.InitialPurchaseOnly.WriteTo(contentWritable)
+	sili.Limitation.WriteTo(contentWritable)
+	sili.Attributes.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	sili.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the ServiceItemListItem from the given readable
+func (sili *ServiceItemListItem) ExtractFrom(readable types.Readable) error {
+	if err := sili.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemListItem header. %s", err.Error())
+	}
+
+	if err := sili.ItemCode.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemListItem.ItemCode. %s", err.Error())
+	}
+
+	if err := sili.RegularPrice.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemListItem.RegularPrice. %s", err.Error())
+	}
+
+	if err := sili.TaxExcluded.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemListItem.TaxExcluded. %s", err.Error())
+	}
+
+	if err := sili.InitialPurchaseOnly.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemListItem.InitialPurchaseOnly. %s", err.Error())
+	}
+
+	if err := sili.Limitation.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemListItem.Limitation. %s", err.Error())
+	}
+
+	if err := sili.Attributes.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemListItem.Attributes. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of ServiceItemListItem
+func (sili ServiceItemListItem) Copy() types.RVType {
+	copied := NewServiceItemListItem()
+
+	copied.StructureVersion = sili.StructureVersion
+	copied.ItemCode = sili.ItemCode.Copy().(types.String)
+	copied.RegularPrice = sili.RegularPrice.Copy().(ServiceItemAmount)
+	copied.TaxExcluded = sili.TaxExcluded.Copy().(types.Bool)
+	copied.InitialPurchaseOnly = sili.InitialPurchaseOnly.Copy().(types.Bool)
+	copied.Limitation = sili.Limitation.Copy().(ServiceItemLimitation)
+	copied.Attributes = sili.Attributes.Copy().(types.List[ServiceItemAttribute])
+
+	return copied
+}
+
+// Equals checks if the given ServiceItemListItem contains the same data as the current ServiceItemListItem
+func (sili ServiceItemListItem) Equals(o types.RVType) bool {
+	if _, ok := o.(ServiceItemListItem); !ok {
+		return false
+	}
+
+	other := o.(ServiceItemListItem)
+
+	if sili.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !sili.ItemCode.Equals(other.ItemCode) {
+		return false
+	}
+
+	if !sili.RegularPrice.Equals(other.RegularPrice) {
+		return false
+	}
+
+	if !sili.TaxExcluded.Equals(other.TaxExcluded) {
+		return false
+	}
+
+	if !sili.InitialPurchaseOnly.Equals(other.InitialPurchaseOnly) {
+		return false
+	}
+
+	if !sili.Limitation.Equals(other.Limitation) {
+		return false
+	}
+
+	return sili.Attributes.Equals(other.Attributes)
+}
+
+// CopyRef copies the current value of the ServiceItemListItem
+// and returns a pointer to the new copy
+func (sili ServiceItemListItem) CopyRef() types.RVTypePtr {
+	copied := sili.Copy().(ServiceItemListItem)
+	return &copied
+}
+
+// Deref takes a pointer to the ServiceItemListItem
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (sili *ServiceItemListItem) Deref() types.RVType {
+	return *sili
+}
+
+// String returns the string representation of the ServiceItemListItem
+func (sili ServiceItemListItem) String() string {
+	return sili.FormatToString(0)
+}
+
+// FormatToString pretty-prints the ServiceItemListItem using the provided indentation level
+func (sili ServiceItemListItem) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("ServiceItemListItem{\n")
+	fmt.Fprintf(&b, "%sItemCode: %s,\n", indentationValues, sili.ItemCode)
+	fmt.Fprintf(&b, "%sRegularPrice: %s,\n", indentationValues, sili.RegularPrice.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sTaxExcluded: %s,\n", indentationValues, sili.TaxExcluded)
+	fmt.Fprintf(&b, "%sInitialPurchaseOnly: %s,\n", indentationValues, sili.InitialPurchaseOnly)
+	fmt.Fprintf(&b, "%sLimitation: %s,\n", indentationValues, sili.Limitation.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sAttributes: %s,\n", indentationValues, sili.Attributes)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewServiceItemListItem returns a new ServiceItemListItem
+func NewServiceItemListItem() ServiceItemListItem {
+	return ServiceItemListItem{
+		ItemCode:            types.NewString(""),
+		RegularPrice:        NewServiceItemAmount(),
+		TaxExcluded:         types.NewBool(false),
+		InitialPurchaseOnly: types.NewBool(false),
+		Limitation:          NewServiceItemLimitation(),
+		Attributes:          types.NewList[ServiceItemAttribute](),
+	}
+
+}

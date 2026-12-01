@@ -1,0 +1,107 @@
+// Package types implements all the types used by the DataStore protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// GlobalTradeStationDownloadOtherPokemonParam is a type within the DataStore protocol
+type GlobalTradeStationDownloadOtherPokemonParam struct {
+	types.Structure
+	PrepareUploadKey GlobalTradeStationRecordKey
+}
+
+// WriteTo writes the GlobalTradeStationDownloadOtherPokemonParam to the given writable
+func (gtsdopp GlobalTradeStationDownloadOtherPokemonParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	gtsdopp.PrepareUploadKey.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	gtsdopp.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the GlobalTradeStationDownloadOtherPokemonParam from the given readable
+func (gtsdopp *GlobalTradeStationDownloadOtherPokemonParam) ExtractFrom(readable types.Readable) error {
+	if err := gtsdopp.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationDownloadOtherPokemonParam header. %s", err.Error())
+	}
+
+	if err := gtsdopp.PrepareUploadKey.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationDownloadOtherPokemonParam.PrepareUploadKey. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of GlobalTradeStationDownloadOtherPokemonParam
+func (gtsdopp GlobalTradeStationDownloadOtherPokemonParam) Copy() types.RVType {
+	copied := NewGlobalTradeStationDownloadOtherPokemonParam()
+
+	copied.StructureVersion = gtsdopp.StructureVersion
+	copied.PrepareUploadKey = gtsdopp.PrepareUploadKey.Copy().(GlobalTradeStationRecordKey)
+
+	return copied
+}
+
+// Equals checks if the given GlobalTradeStationDownloadOtherPokemonParam contains the same data as the current GlobalTradeStationDownloadOtherPokemonParam
+func (gtsdopp GlobalTradeStationDownloadOtherPokemonParam) Equals(o types.RVType) bool {
+	if _, ok := o.(GlobalTradeStationDownloadOtherPokemonParam); !ok {
+		return false
+	}
+
+	other := o.(GlobalTradeStationDownloadOtherPokemonParam)
+
+	if gtsdopp.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	return gtsdopp.PrepareUploadKey.Equals(other.PrepareUploadKey)
+}
+
+// CopyRef copies the current value of the GlobalTradeStationDownloadOtherPokemonParam
+// and returns a pointer to the new copy
+func (gtsdopp GlobalTradeStationDownloadOtherPokemonParam) CopyRef() types.RVTypePtr {
+	copied := gtsdopp.Copy().(GlobalTradeStationDownloadOtherPokemonParam)
+	return &copied
+}
+
+// Deref takes a pointer to the GlobalTradeStationDownloadOtherPokemonParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (gtsdopp *GlobalTradeStationDownloadOtherPokemonParam) Deref() types.RVType {
+	return *gtsdopp
+}
+
+// String returns the string representation of the GlobalTradeStationDownloadOtherPokemonParam
+func (gtsdopp GlobalTradeStationDownloadOtherPokemonParam) String() string {
+	return gtsdopp.FormatToString(0)
+}
+
+// FormatToString pretty-prints the GlobalTradeStationDownloadOtherPokemonParam using the provided indentation level
+func (gtsdopp GlobalTradeStationDownloadOtherPokemonParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("GlobalTradeStationDownloadOtherPokemonParam{\n")
+	fmt.Fprintf(&b, "%sPrepareUploadKey: %s,\n", indentationValues, gtsdopp.PrepareUploadKey.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewGlobalTradeStationDownloadOtherPokemonParam returns a new GlobalTradeStationDownloadOtherPokemonParam
+func NewGlobalTradeStationDownloadOtherPokemonParam() GlobalTradeStationDownloadOtherPokemonParam {
+	return GlobalTradeStationDownloadOtherPokemonParam{
+		PrepareUploadKey: NewGlobalTradeStationRecordKey(),
+	}
+
+}

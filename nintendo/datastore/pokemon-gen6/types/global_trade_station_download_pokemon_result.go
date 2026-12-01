@@ -1,0 +1,133 @@
+// Package types implements all the types used by the DataStore protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// GlobalTradeStationDownloadPokemonResult is a type within the DataStore protocol
+type GlobalTradeStationDownloadPokemonResult struct {
+	types.Structure
+	DataID      types.UInt64
+	IndexData   types.QBuffer
+	PokemonData types.QBuffer
+}
+
+// WriteTo writes the GlobalTradeStationDownloadPokemonResult to the given writable
+func (gtsdpr GlobalTradeStationDownloadPokemonResult) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	gtsdpr.DataID.WriteTo(contentWritable)
+	gtsdpr.IndexData.WriteTo(contentWritable)
+	gtsdpr.PokemonData.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	gtsdpr.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the GlobalTradeStationDownloadPokemonResult from the given readable
+func (gtsdpr *GlobalTradeStationDownloadPokemonResult) ExtractFrom(readable types.Readable) error {
+	if err := gtsdpr.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationDownloadPokemonResult header. %s", err.Error())
+	}
+
+	if err := gtsdpr.DataID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationDownloadPokemonResult.DataID. %s", err.Error())
+	}
+
+	if err := gtsdpr.IndexData.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationDownloadPokemonResult.IndexData. %s", err.Error())
+	}
+
+	if err := gtsdpr.PokemonData.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationDownloadPokemonResult.PokemonData. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of GlobalTradeStationDownloadPokemonResult
+func (gtsdpr GlobalTradeStationDownloadPokemonResult) Copy() types.RVType {
+	copied := NewGlobalTradeStationDownloadPokemonResult()
+
+	copied.StructureVersion = gtsdpr.StructureVersion
+	copied.DataID = gtsdpr.DataID.Copy().(types.UInt64)
+	copied.IndexData = gtsdpr.IndexData.Copy().(types.QBuffer)
+	copied.PokemonData = gtsdpr.PokemonData.Copy().(types.QBuffer)
+
+	return copied
+}
+
+// Equals checks if the given GlobalTradeStationDownloadPokemonResult contains the same data as the current GlobalTradeStationDownloadPokemonResult
+func (gtsdpr GlobalTradeStationDownloadPokemonResult) Equals(o types.RVType) bool {
+	if _, ok := o.(GlobalTradeStationDownloadPokemonResult); !ok {
+		return false
+	}
+
+	other := o.(GlobalTradeStationDownloadPokemonResult)
+
+	if gtsdpr.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !gtsdpr.DataID.Equals(other.DataID) {
+		return false
+	}
+
+	if !gtsdpr.IndexData.Equals(other.IndexData) {
+		return false
+	}
+
+	return gtsdpr.PokemonData.Equals(other.PokemonData)
+}
+
+// CopyRef copies the current value of the GlobalTradeStationDownloadPokemonResult
+// and returns a pointer to the new copy
+func (gtsdpr GlobalTradeStationDownloadPokemonResult) CopyRef() types.RVTypePtr {
+	copied := gtsdpr.Copy().(GlobalTradeStationDownloadPokemonResult)
+	return &copied
+}
+
+// Deref takes a pointer to the GlobalTradeStationDownloadPokemonResult
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (gtsdpr *GlobalTradeStationDownloadPokemonResult) Deref() types.RVType {
+	return *gtsdpr
+}
+
+// String returns the string representation of the GlobalTradeStationDownloadPokemonResult
+func (gtsdpr GlobalTradeStationDownloadPokemonResult) String() string {
+	return gtsdpr.FormatToString(0)
+}
+
+// FormatToString pretty-prints the GlobalTradeStationDownloadPokemonResult using the provided indentation level
+func (gtsdpr GlobalTradeStationDownloadPokemonResult) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("GlobalTradeStationDownloadPokemonResult{\n")
+	fmt.Fprintf(&b, "%sDataID: %s,\n", indentationValues, gtsdpr.DataID)
+	fmt.Fprintf(&b, "%sIndexData: %s,\n", indentationValues, gtsdpr.IndexData)
+	fmt.Fprintf(&b, "%sPokemonData: %s,\n", indentationValues, gtsdpr.PokemonData)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewGlobalTradeStationDownloadPokemonResult returns a new GlobalTradeStationDownloadPokemonResult
+func NewGlobalTradeStationDownloadPokemonResult() GlobalTradeStationDownloadPokemonResult {
+	return GlobalTradeStationDownloadPokemonResult{
+		DataID:      types.NewUInt64(0),
+		IndexData:   types.NewQBuffer(nil),
+		PokemonData: types.NewQBuffer(nil),
+	}
+
+}

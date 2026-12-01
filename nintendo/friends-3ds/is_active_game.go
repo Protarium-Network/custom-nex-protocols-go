@@ -1,0 +1,61 @@
+// Package protocol implements the Friends 3DS protocol
+package protocol
+
+import (
+	"fmt"
+
+	nex "github.com/PretendoNetwork/nex-go/v2"
+	"github.com/PretendoNetwork/nex-go/v2/types"
+	friends_3ds_types "github.com/ProtariumNetwork/nex-protocols-go/v2/nintendo/friends-3ds/types"
+	"github.com/ProtariumNetwork/nex-protocols-go/v2/globals"
+)
+
+func (protocol *Protocol) handleIsActiveGame(packet nex.PacketInterface) {
+	if protocol.IsActiveGame == nil {
+		err := nex.NewError(nex.ResultCodes.Core.NotImplemented, "Friends3DS::IsActiveGame not implemented")
+
+		globals.Logger.Warning(err.Message)
+		globals.RespondError(packet, ProtocolID, err)
+
+		return
+	}
+
+	request := packet.RMCMessage()
+	callID := request.CallID
+	parameters := request.Parameters
+	endpoint := packet.Sender().Endpoint()
+	parametersStream := nex.NewByteStreamIn(parameters, endpoint.LibraryVersions(), endpoint.ByteStreamSettings())
+
+	var pids types.List[types.PID]
+	gameKey := friends_3ds_types.NewGameKey()
+
+	var err error
+
+	err = pids.ExtractFrom(parametersStream)
+	if err != nil {
+		_, rmcError := protocol.IsActiveGame(fmt.Errorf("failed to read pids from parameters. %s", err.Error()), packet, callID, pids, gameKey)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	err = gameKey.ExtractFrom(parametersStream)
+	if err != nil {
+		_, rmcError := protocol.IsActiveGame(fmt.Errorf("failed to read gameKey from parameters. %s", err.Error()), packet, callID, pids, gameKey)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	rmcMessage, rmcError := protocol.IsActiveGame(nil, packet, callID, pids, gameKey)
+	if rmcError != nil {
+		globals.RespondError(packet, ProtocolID, rmcError)
+		return
+	}
+
+	globals.Respond(packet, rmcMessage)
+}

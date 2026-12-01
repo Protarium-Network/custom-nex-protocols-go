@@ -1,0 +1,48 @@
+// Package protocol implements the Subscriber protocol
+package protocol
+
+import (
+	"fmt"
+
+	nex "github.com/PretendoNetwork/nex-go/v2"
+	"github.com/PretendoNetwork/nex-go/v2/types"
+	"github.com/ProtariumNetwork/nex-protocols-go/v2/globals"
+	subscriber_types "github.com/ProtariumNetwork/nex-protocols-go/v2/nintendo/subscriber/types"
+)
+
+func (protocol *Protocol) handleGetContentMulti(packet nex.PacketInterface) {
+	if protocol.GetContentMulti == nil {
+		err := nex.NewError(nex.ResultCodes.Core.NotImplemented, "Subscriber::GetContentMulti not implemented")
+
+		globals.Logger.Warning(err.Message)
+		globals.RespondError(packet, ProtocolID, err)
+
+		return
+	}
+
+	request := packet.RMCMessage()
+	callID := request.CallID
+	parameters := request.Parameters
+	endpoint := packet.Sender().Endpoint()
+	parametersStream := nex.NewByteStreamIn(parameters, endpoint.LibraryVersions(), endpoint.ByteStreamSettings())
+
+	var params types.List[subscriber_types.SubscriberGetContentParam]
+
+	err := params.ExtractFrom(parametersStream)
+	if err != nil {
+		_, rmcError := protocol.GetContentMulti(fmt.Errorf("failed to read params from parameters. %s", err.Error()), packet, callID, params)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	rmcMessage, rmcError := protocol.GetContentMulti(nil, packet, callID, params)
+	if rmcError != nil {
+		globals.RespondError(packet, ProtocolID, rmcError)
+		return
+	}
+
+	globals.Respond(packet, rmcMessage)
+}

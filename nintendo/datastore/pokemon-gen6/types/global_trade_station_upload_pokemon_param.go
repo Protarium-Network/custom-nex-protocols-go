@@ -1,0 +1,159 @@
+// Package types implements all the types used by the DataStore protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// GlobalTradeStationUploadPokemonParam is a type within the DataStore protocol
+type GlobalTradeStationUploadPokemonParam struct {
+	types.Structure
+	PrepareUploadKey GlobalTradeStationRecordKey
+	Period           types.UInt16
+	IndexData        types.QBuffer
+	PokemonData      types.QBuffer
+	Signature        types.QBuffer
+}
+
+// WriteTo writes the GlobalTradeStationUploadPokemonParam to the given writable
+func (gtsupp GlobalTradeStationUploadPokemonParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	gtsupp.PrepareUploadKey.WriteTo(contentWritable)
+	gtsupp.Period.WriteTo(contentWritable)
+	gtsupp.IndexData.WriteTo(contentWritable)
+	gtsupp.PokemonData.WriteTo(contentWritable)
+	gtsupp.Signature.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	gtsupp.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the GlobalTradeStationUploadPokemonParam from the given readable
+func (gtsupp *GlobalTradeStationUploadPokemonParam) ExtractFrom(readable types.Readable) error {
+	if err := gtsupp.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationUploadPokemonParam header. %s", err.Error())
+	}
+
+	if err := gtsupp.PrepareUploadKey.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationUploadPokemonParam.PrepareUploadKey. %s", err.Error())
+	}
+
+	if err := gtsupp.Period.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationUploadPokemonParam.Period. %s", err.Error())
+	}
+
+	if err := gtsupp.IndexData.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationUploadPokemonParam.IndexData. %s", err.Error())
+	}
+
+	if err := gtsupp.PokemonData.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationUploadPokemonParam.PokemonData. %s", err.Error())
+	}
+
+	if err := gtsupp.Signature.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationUploadPokemonParam.Signature. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of GlobalTradeStationUploadPokemonParam
+func (gtsupp GlobalTradeStationUploadPokemonParam) Copy() types.RVType {
+	copied := NewGlobalTradeStationUploadPokemonParam()
+
+	copied.StructureVersion = gtsupp.StructureVersion
+	copied.PrepareUploadKey = gtsupp.PrepareUploadKey.Copy().(GlobalTradeStationRecordKey)
+	copied.Period = gtsupp.Period.Copy().(types.UInt16)
+	copied.IndexData = gtsupp.IndexData.Copy().(types.QBuffer)
+	copied.PokemonData = gtsupp.PokemonData.Copy().(types.QBuffer)
+	copied.Signature = gtsupp.Signature.Copy().(types.QBuffer)
+
+	return copied
+}
+
+// Equals checks if the given GlobalTradeStationUploadPokemonParam contains the same data as the current GlobalTradeStationUploadPokemonParam
+func (gtsupp GlobalTradeStationUploadPokemonParam) Equals(o types.RVType) bool {
+	if _, ok := o.(GlobalTradeStationUploadPokemonParam); !ok {
+		return false
+	}
+
+	other := o.(GlobalTradeStationUploadPokemonParam)
+
+	if gtsupp.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !gtsupp.PrepareUploadKey.Equals(other.PrepareUploadKey) {
+		return false
+	}
+
+	if !gtsupp.Period.Equals(other.Period) {
+		return false
+	}
+
+	if !gtsupp.IndexData.Equals(other.IndexData) {
+		return false
+	}
+
+	if !gtsupp.PokemonData.Equals(other.PokemonData) {
+		return false
+	}
+
+	return gtsupp.Signature.Equals(other.Signature)
+}
+
+// CopyRef copies the current value of the GlobalTradeStationUploadPokemonParam
+// and returns a pointer to the new copy
+func (gtsupp GlobalTradeStationUploadPokemonParam) CopyRef() types.RVTypePtr {
+	copied := gtsupp.Copy().(GlobalTradeStationUploadPokemonParam)
+	return &copied
+}
+
+// Deref takes a pointer to the GlobalTradeStationUploadPokemonParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (gtsupp *GlobalTradeStationUploadPokemonParam) Deref() types.RVType {
+	return *gtsupp
+}
+
+// String returns the string representation of the GlobalTradeStationUploadPokemonParam
+func (gtsupp GlobalTradeStationUploadPokemonParam) String() string {
+	return gtsupp.FormatToString(0)
+}
+
+// FormatToString pretty-prints the GlobalTradeStationUploadPokemonParam using the provided indentation level
+func (gtsupp GlobalTradeStationUploadPokemonParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("GlobalTradeStationUploadPokemonParam{\n")
+	fmt.Fprintf(&b, "%sPrepareUploadKey: %s,\n", indentationValues, gtsupp.PrepareUploadKey.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sPeriod: %s,\n", indentationValues, gtsupp.Period)
+	fmt.Fprintf(&b, "%sIndexData: %s,\n", indentationValues, gtsupp.IndexData)
+	fmt.Fprintf(&b, "%sPokemonData: %s,\n", indentationValues, gtsupp.PokemonData)
+	fmt.Fprintf(&b, "%sSignature: %s,\n", indentationValues, gtsupp.Signature)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewGlobalTradeStationUploadPokemonParam returns a new GlobalTradeStationUploadPokemonParam
+func NewGlobalTradeStationUploadPokemonParam() GlobalTradeStationUploadPokemonParam {
+	return GlobalTradeStationUploadPokemonParam{
+		PrepareUploadKey: NewGlobalTradeStationRecordKey(),
+		Period:           types.NewUInt16(0),
+		IndexData:        types.NewQBuffer(nil),
+		PokemonData:      types.NewQBuffer(nil),
+		Signature:        types.NewQBuffer(nil),
+	}
+
+}

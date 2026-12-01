@@ -1,0 +1,120 @@
+// Package types implements all the types used by the MatchmakeExtension protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// SimpleSearchCondition is a type within the MatchmakeExtension protocol
+type SimpleSearchCondition struct {
+	types.Structure
+	Value              types.UInt32
+	ComparisonOperator types.UInt32
+}
+
+// WriteTo writes the SimpleSearchCondition to the given writable
+func (ssc SimpleSearchCondition) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	ssc.Value.WriteTo(contentWritable)
+	ssc.ComparisonOperator.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	ssc.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the SimpleSearchCondition from the given readable
+func (ssc *SimpleSearchCondition) ExtractFrom(readable types.Readable) error {
+	if err := ssc.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract SimpleSearchCondition header. %s", err.Error())
+	}
+
+	if err := ssc.Value.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract SimpleSearchCondition.Value. %s", err.Error())
+	}
+
+	if err := ssc.ComparisonOperator.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract SimpleSearchCondition.ComparisonOperator. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of SimpleSearchCondition
+func (ssc SimpleSearchCondition) Copy() types.RVType {
+	copied := NewSimpleSearchCondition()
+
+	copied.StructureVersion = ssc.StructureVersion
+	copied.Value = ssc.Value.Copy().(types.UInt32)
+	copied.ComparisonOperator = ssc.ComparisonOperator.Copy().(types.UInt32)
+
+	return copied
+}
+
+// Equals checks if the given SimpleSearchCondition contains the same data as the current SimpleSearchCondition
+func (ssc SimpleSearchCondition) Equals(o types.RVType) bool {
+	if _, ok := o.(SimpleSearchCondition); !ok {
+		return false
+	}
+
+	other := o.(SimpleSearchCondition)
+
+	if ssc.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !ssc.Value.Equals(other.Value) {
+		return false
+	}
+
+	return ssc.ComparisonOperator.Equals(other.ComparisonOperator)
+}
+
+// CopyRef copies the current value of the SimpleSearchCondition
+// and returns a pointer to the new copy
+func (ssc SimpleSearchCondition) CopyRef() types.RVTypePtr {
+	copied := ssc.Copy().(SimpleSearchCondition)
+	return &copied
+}
+
+// Deref takes a pointer to the SimpleSearchCondition
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (ssc *SimpleSearchCondition) Deref() types.RVType {
+	return *ssc
+}
+
+// String returns the string representation of the SimpleSearchCondition
+func (ssc SimpleSearchCondition) String() string {
+	return ssc.FormatToString(0)
+}
+
+// FormatToString pretty-prints the SimpleSearchCondition using the provided indentation level
+func (ssc SimpleSearchCondition) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("SimpleSearchCondition{\n")
+	fmt.Fprintf(&b, "%sValue: %s,\n", indentationValues, ssc.Value)
+	fmt.Fprintf(&b, "%sComparisonOperator: %s,\n", indentationValues, ssc.ComparisonOperator)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewSimpleSearchCondition returns a new SimpleSearchCondition
+func NewSimpleSearchCondition() SimpleSearchCondition {
+	return SimpleSearchCondition{
+		Value:              types.NewUInt32(0),
+		ComparisonOperator: types.NewUInt32(0),
+	}
+
+}

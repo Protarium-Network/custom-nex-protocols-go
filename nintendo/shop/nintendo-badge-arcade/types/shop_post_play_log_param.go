@@ -1,0 +1,133 @@
+// Package types implements all the types used by the ShopNintendoBadgeArcade protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// ShopPostPlayLogParam is a type within the ShopNintendoBadgeArcade protocol
+type ShopPostPlayLogParam struct {
+	types.Structure
+	Unknown1  types.List[types.UInt32]
+	Timestamp types.DateTime
+	Unknown2  types.String
+}
+
+// WriteTo writes the ShopPostPlayLogParam to the given writable
+func (spplp ShopPostPlayLogParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	spplp.Unknown1.WriteTo(contentWritable)
+	spplp.Timestamp.WriteTo(contentWritable)
+	spplp.Unknown2.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	spplp.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the ShopPostPlayLogParam from the given readable
+func (spplp *ShopPostPlayLogParam) ExtractFrom(readable types.Readable) error {
+	if err := spplp.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ShopPostPlayLogParam header. %s", err.Error())
+	}
+
+	if err := spplp.Unknown1.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ShopPostPlayLogParam.Unknown1. %s", err.Error())
+	}
+
+	if err := spplp.Timestamp.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ShopPostPlayLogParam.Timestamp. %s", err.Error())
+	}
+
+	if err := spplp.Unknown2.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ShopPostPlayLogParam.Unknown2. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of ShopPostPlayLogParam
+func (spplp ShopPostPlayLogParam) Copy() types.RVType {
+	copied := NewShopPostPlayLogParam()
+
+	copied.StructureVersion = spplp.StructureVersion
+	copied.Unknown1 = spplp.Unknown1.Copy().(types.List[types.UInt32])
+	copied.Timestamp = spplp.Timestamp.Copy().(types.DateTime)
+	copied.Unknown2 = spplp.Unknown2.Copy().(types.String)
+
+	return copied
+}
+
+// Equals checks if the given ShopPostPlayLogParam contains the same data as the current ShopPostPlayLogParam
+func (spplp ShopPostPlayLogParam) Equals(o types.RVType) bool {
+	if _, ok := o.(ShopPostPlayLogParam); !ok {
+		return false
+	}
+
+	other := o.(ShopPostPlayLogParam)
+
+	if spplp.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !spplp.Unknown1.Equals(other.Unknown1) {
+		return false
+	}
+
+	if !spplp.Timestamp.Equals(other.Timestamp) {
+		return false
+	}
+
+	return spplp.Unknown2.Equals(other.Unknown2)
+}
+
+// CopyRef copies the current value of the ShopPostPlayLogParam
+// and returns a pointer to the new copy
+func (spplp ShopPostPlayLogParam) CopyRef() types.RVTypePtr {
+	copied := spplp.Copy().(ShopPostPlayLogParam)
+	return &copied
+}
+
+// Deref takes a pointer to the ShopPostPlayLogParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (spplp *ShopPostPlayLogParam) Deref() types.RVType {
+	return *spplp
+}
+
+// String returns the string representation of the ShopPostPlayLogParam
+func (spplp ShopPostPlayLogParam) String() string {
+	return spplp.FormatToString(0)
+}
+
+// FormatToString pretty-prints the ShopPostPlayLogParam using the provided indentation level
+func (spplp ShopPostPlayLogParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("ShopPostPlayLogParam{\n")
+	fmt.Fprintf(&b, "%sUnknown1: %s,\n", indentationValues, spplp.Unknown1)
+	fmt.Fprintf(&b, "%sTimestamp: %s,\n", indentationValues, spplp.Timestamp.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sUnknown2: %s,\n", indentationValues, spplp.Unknown2)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewShopPostPlayLogParam returns a new ShopPostPlayLogParam
+func NewShopPostPlayLogParam() ShopPostPlayLogParam {
+	return ShopPostPlayLogParam{
+		Unknown1:  types.NewList[types.UInt32](),
+		Timestamp: types.NewDateTime(0),
+		Unknown2:  types.NewString(""),
+	}
+
+}

@@ -1,0 +1,120 @@
+// Package types implements all the types used by the ServiceItem protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// ServiceItemGetServiceItemRightParam is a type within the ServiceItem protocol
+type ServiceItemGetServiceItemRightParam struct {
+	types.Structure
+	ReferenceID types.String
+	TitleID     types.String
+}
+
+// WriteTo writes the ServiceItemGetServiceItemRightParam to the given writable
+func (sigsirp ServiceItemGetServiceItemRightParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	sigsirp.ReferenceID.WriteTo(contentWritable)
+	sigsirp.TitleID.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	sigsirp.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the ServiceItemGetServiceItemRightParam from the given readable
+func (sigsirp *ServiceItemGetServiceItemRightParam) ExtractFrom(readable types.Readable) error {
+	if err := sigsirp.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemGetServiceItemRightParam header. %s", err.Error())
+	}
+
+	if err := sigsirp.ReferenceID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemGetServiceItemRightParam.ReferenceID. %s", err.Error())
+	}
+
+	if err := sigsirp.TitleID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemGetServiceItemRightParam.TitleID. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of ServiceItemGetServiceItemRightParam
+func (sigsirp ServiceItemGetServiceItemRightParam) Copy() types.RVType {
+	copied := NewServiceItemGetServiceItemRightParam()
+
+	copied.StructureVersion = sigsirp.StructureVersion
+	copied.ReferenceID = sigsirp.ReferenceID.Copy().(types.String)
+	copied.TitleID = sigsirp.TitleID.Copy().(types.String)
+
+	return copied
+}
+
+// Equals checks if the given ServiceItemGetServiceItemRightParam contains the same data as the current ServiceItemGetServiceItemRightParam
+func (sigsirp ServiceItemGetServiceItemRightParam) Equals(o types.RVType) bool {
+	if _, ok := o.(ServiceItemGetServiceItemRightParam); !ok {
+		return false
+	}
+
+	other := o.(ServiceItemGetServiceItemRightParam)
+
+	if sigsirp.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !sigsirp.ReferenceID.Equals(other.ReferenceID) {
+		return false
+	}
+
+	return sigsirp.TitleID.Equals(other.TitleID)
+}
+
+// CopyRef copies the current value of the ServiceItemGetServiceItemRightParam
+// and returns a pointer to the new copy
+func (sigsirp ServiceItemGetServiceItemRightParam) CopyRef() types.RVTypePtr {
+	copied := sigsirp.Copy().(ServiceItemGetServiceItemRightParam)
+	return &copied
+}
+
+// Deref takes a pointer to the ServiceItemGetServiceItemRightParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (sigsirp *ServiceItemGetServiceItemRightParam) Deref() types.RVType {
+	return *sigsirp
+}
+
+// String returns the string representation of the ServiceItemGetServiceItemRightParam
+func (sigsirp ServiceItemGetServiceItemRightParam) String() string {
+	return sigsirp.FormatToString(0)
+}
+
+// FormatToString pretty-prints the ServiceItemGetServiceItemRightParam using the provided indentation level
+func (sigsirp ServiceItemGetServiceItemRightParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("ServiceItemGetServiceItemRightParam{\n")
+	fmt.Fprintf(&b, "%sReferenceID: %s,\n", indentationValues, sigsirp.ReferenceID)
+	fmt.Fprintf(&b, "%sTitleID: %s,\n", indentationValues, sigsirp.TitleID)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewServiceItemGetServiceItemRightParam returns a new ServiceItemGetServiceItemRightParam
+func NewServiceItemGetServiceItemRightParam() ServiceItemGetServiceItemRightParam {
+	return ServiceItemGetServiceItemRightParam{
+		ReferenceID: types.NewString(""),
+		TitleID:     types.NewString(""),
+	}
+
+}

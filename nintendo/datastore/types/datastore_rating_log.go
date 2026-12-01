@@ -1,0 +1,146 @@
+// Package types implements all the types used by the DataStore protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// DataStoreRatingLog is a type within the DataStore protocol
+type DataStoreRatingLog struct {
+	types.Structure
+	IsRated            types.Bool
+	PID                types.PID
+	RatingValue        types.Int32
+	LockExpirationTime types.DateTime
+}
+
+// WriteTo writes the DataStoreRatingLog to the given writable
+func (dsrl DataStoreRatingLog) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	dsrl.IsRated.WriteTo(contentWritable)
+	dsrl.PID.WriteTo(contentWritable)
+	dsrl.RatingValue.WriteTo(contentWritable)
+	dsrl.LockExpirationTime.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	dsrl.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the DataStoreRatingLog from the given readable
+func (dsrl *DataStoreRatingLog) ExtractFrom(readable types.Readable) error {
+	if err := dsrl.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreRatingLog header. %s", err.Error())
+	}
+
+	if err := dsrl.IsRated.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreRatingLog.IsRated. %s", err.Error())
+	}
+
+	if err := dsrl.PID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreRatingLog.PID. %s", err.Error())
+	}
+
+	if err := dsrl.RatingValue.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreRatingLog.RatingValue. %s", err.Error())
+	}
+
+	if err := dsrl.LockExpirationTime.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreRatingLog.LockExpirationTime. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of DataStoreRatingLog
+func (dsrl DataStoreRatingLog) Copy() types.RVType {
+	copied := NewDataStoreRatingLog()
+
+	copied.StructureVersion = dsrl.StructureVersion
+	copied.IsRated = dsrl.IsRated.Copy().(types.Bool)
+	copied.PID = dsrl.PID.Copy().(types.PID)
+	copied.RatingValue = dsrl.RatingValue.Copy().(types.Int32)
+	copied.LockExpirationTime = dsrl.LockExpirationTime.Copy().(types.DateTime)
+
+	return copied
+}
+
+// Equals checks if the given DataStoreRatingLog contains the same data as the current DataStoreRatingLog
+func (dsrl DataStoreRatingLog) Equals(o types.RVType) bool {
+	if _, ok := o.(DataStoreRatingLog); !ok {
+		return false
+	}
+
+	other := o.(DataStoreRatingLog)
+
+	if dsrl.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !dsrl.IsRated.Equals(other.IsRated) {
+		return false
+	}
+
+	if !dsrl.PID.Equals(other.PID) {
+		return false
+	}
+
+	if !dsrl.RatingValue.Equals(other.RatingValue) {
+		return false
+	}
+
+	return dsrl.LockExpirationTime.Equals(other.LockExpirationTime)
+}
+
+// CopyRef copies the current value of the DataStoreRatingLog
+// and returns a pointer to the new copy
+func (dsrl DataStoreRatingLog) CopyRef() types.RVTypePtr {
+	copied := dsrl.Copy().(DataStoreRatingLog)
+	return &copied
+}
+
+// Deref takes a pointer to the DataStoreRatingLog
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (dsrl *DataStoreRatingLog) Deref() types.RVType {
+	return *dsrl
+}
+
+// String returns the string representation of the DataStoreRatingLog
+func (dsrl DataStoreRatingLog) String() string {
+	return dsrl.FormatToString(0)
+}
+
+// FormatToString pretty-prints the DataStoreRatingLog using the provided indentation level
+func (dsrl DataStoreRatingLog) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("DataStoreRatingLog{\n")
+	fmt.Fprintf(&b, "%sIsRated: %s,\n", indentationValues, dsrl.IsRated)
+	fmt.Fprintf(&b, "%sPID: %s,\n", indentationValues, dsrl.PID.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sRatingValue: %s,\n", indentationValues, dsrl.RatingValue)
+	fmt.Fprintf(&b, "%sLockExpirationTime: %s,\n", indentationValues, dsrl.LockExpirationTime.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewDataStoreRatingLog returns a new DataStoreRatingLog
+func NewDataStoreRatingLog() DataStoreRatingLog {
+	return DataStoreRatingLog{
+		IsRated:            types.NewBool(false),
+		PID:                types.NewPID(0),
+		RatingValue:        types.NewInt32(0),
+		LockExpirationTime: types.NewDateTime(0),
+	}
+
+}

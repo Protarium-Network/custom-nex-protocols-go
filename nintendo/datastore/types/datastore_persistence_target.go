@@ -1,0 +1,120 @@
+// Package types implements all the types used by the DataStore protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// DataStorePersistenceTarget is a type within the DataStore protocol
+type DataStorePersistenceTarget struct {
+	types.Structure
+	OwnerID           types.PID
+	PersistenceSlotID types.UInt16
+}
+
+// WriteTo writes the DataStorePersistenceTarget to the given writable
+func (dspt DataStorePersistenceTarget) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	dspt.OwnerID.WriteTo(contentWritable)
+	dspt.PersistenceSlotID.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	dspt.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the DataStorePersistenceTarget from the given readable
+func (dspt *DataStorePersistenceTarget) ExtractFrom(readable types.Readable) error {
+	if err := dspt.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStorePersistenceTarget header. %s", err.Error())
+	}
+
+	if err := dspt.OwnerID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStorePersistenceTarget.OwnerID. %s", err.Error())
+	}
+
+	if err := dspt.PersistenceSlotID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStorePersistenceTarget.PersistenceSlotID. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of DataStorePersistenceTarget
+func (dspt DataStorePersistenceTarget) Copy() types.RVType {
+	copied := NewDataStorePersistenceTarget()
+
+	copied.StructureVersion = dspt.StructureVersion
+	copied.OwnerID = dspt.OwnerID.Copy().(types.PID)
+	copied.PersistenceSlotID = dspt.PersistenceSlotID.Copy().(types.UInt16)
+
+	return copied
+}
+
+// Equals checks if the given DataStorePersistenceTarget contains the same data as the current DataStorePersistenceTarget
+func (dspt DataStorePersistenceTarget) Equals(o types.RVType) bool {
+	if _, ok := o.(DataStorePersistenceTarget); !ok {
+		return false
+	}
+
+	other := o.(DataStorePersistenceTarget)
+
+	if dspt.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !dspt.OwnerID.Equals(other.OwnerID) {
+		return false
+	}
+
+	return dspt.PersistenceSlotID.Equals(other.PersistenceSlotID)
+}
+
+// CopyRef copies the current value of the DataStorePersistenceTarget
+// and returns a pointer to the new copy
+func (dspt DataStorePersistenceTarget) CopyRef() types.RVTypePtr {
+	copied := dspt.Copy().(DataStorePersistenceTarget)
+	return &copied
+}
+
+// Deref takes a pointer to the DataStorePersistenceTarget
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (dspt *DataStorePersistenceTarget) Deref() types.RVType {
+	return *dspt
+}
+
+// String returns the string representation of the DataStorePersistenceTarget
+func (dspt DataStorePersistenceTarget) String() string {
+	return dspt.FormatToString(0)
+}
+
+// FormatToString pretty-prints the DataStorePersistenceTarget using the provided indentation level
+func (dspt DataStorePersistenceTarget) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("DataStorePersistenceTarget{\n")
+	fmt.Fprintf(&b, "%sOwnerID: %s,\n", indentationValues, dspt.OwnerID.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sPersistenceSlotID: %s,\n", indentationValues, dspt.PersistenceSlotID)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewDataStorePersistenceTarget returns a new DataStorePersistenceTarget
+func NewDataStorePersistenceTarget() DataStorePersistenceTarget {
+	return DataStorePersistenceTarget{
+		OwnerID:           types.NewPID(0),
+		PersistenceSlotID: types.NewUInt16(0),
+	}
+
+}

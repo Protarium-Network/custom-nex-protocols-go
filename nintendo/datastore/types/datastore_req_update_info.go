@@ -1,0 +1,180 @@
+// Package types implements all the types used by the DataStore protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2"
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// DataStoreReqUpdateInfo is a type within the DataStore protocol
+type DataStoreReqUpdateInfo struct {
+	types.Structure
+	Version        types.UInt32
+	URL            types.String
+	RequestHeaders types.List[DataStoreKeyValue]
+	FormFields     types.List[DataStoreKeyValue]
+	RootCACert     types.Buffer
+}
+
+// WriteTo writes the DataStoreReqUpdateInfo to the given writable
+func (dsrui DataStoreReqUpdateInfo) WriteTo(writable types.Writable) {
+	stream := writable.(*nex.ByteStreamOut)
+	libraryVersion := stream.LibraryVersions.DataStore
+
+	contentWritable := writable.CopyNew()
+
+	if libraryVersion.GreaterOrEqual("3.0.0") {
+		dsrui.Version.WriteTo(contentWritable)
+	} else {
+		contentWritable.WriteUInt16LE(uint16(dsrui.Version))
+	}
+
+	dsrui.URL.WriteTo(contentWritable)
+	dsrui.RequestHeaders.WriteTo(contentWritable)
+	dsrui.FormFields.WriteTo(contentWritable)
+	dsrui.RootCACert.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	dsrui.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the DataStoreReqUpdateInfo from the given readable
+func (dsrui *DataStoreReqUpdateInfo) ExtractFrom(readable types.Readable) error {
+	stream := readable.(*nex.ByteStreamIn)
+	libraryVersion := stream.LibraryVersions.DataStore
+
+	if err := dsrui.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqUpdateInfo header. %s", err.Error())
+	}
+
+	if libraryVersion.GreaterOrEqual("3.0.0") {
+		if err := dsrui.Version.ExtractFrom(readable); err != nil {
+			return fmt.Errorf("failed to extract DataStoreCompleteUpdateParam.Version. %s", err.Error())
+		}
+	} else {
+		version, err := readable.ReadUInt16LE()
+		if err != nil {
+			return fmt.Errorf("failed to extract DataStoreCompleteUpdateParam.Version. %s", err.Error())
+		}
+
+		dsrui.Version = types.UInt32(version)
+	}
+
+	if err := dsrui.URL.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqUpdateInfo.URL. %s", err.Error())
+	}
+
+	if err := dsrui.RequestHeaders.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqUpdateInfo.RequestHeaders. %s", err.Error())
+	}
+
+	if err := dsrui.FormFields.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqUpdateInfo.FormFields. %s", err.Error())
+	}
+
+	if err := dsrui.RootCACert.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqUpdateInfo.RootCACert. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of DataStoreReqUpdateInfo
+func (dsrui DataStoreReqUpdateInfo) Copy() types.RVType {
+	copied := NewDataStoreReqUpdateInfo()
+
+	copied.StructureVersion = dsrui.StructureVersion
+	copied.Version = dsrui.Version.Copy().(types.UInt32)
+	copied.URL = dsrui.URL.Copy().(types.String)
+	copied.RequestHeaders = dsrui.RequestHeaders.Copy().(types.List[DataStoreKeyValue])
+	copied.FormFields = dsrui.FormFields.Copy().(types.List[DataStoreKeyValue])
+	copied.RootCACert = dsrui.RootCACert.Copy().(types.Buffer)
+
+	return copied
+}
+
+// Equals checks if the given DataStoreReqUpdateInfo contains the same data as the current DataStoreReqUpdateInfo
+func (dsrui DataStoreReqUpdateInfo) Equals(o types.RVType) bool {
+	if _, ok := o.(DataStoreReqUpdateInfo); !ok {
+		return false
+	}
+
+	other := o.(DataStoreReqUpdateInfo)
+
+	if dsrui.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !dsrui.Version.Equals(other.Version) {
+		return false
+	}
+
+	if !dsrui.URL.Equals(other.URL) {
+		return false
+	}
+
+	if !dsrui.RequestHeaders.Equals(other.RequestHeaders) {
+		return false
+	}
+
+	if !dsrui.FormFields.Equals(other.FormFields) {
+		return false
+	}
+
+	return dsrui.RootCACert.Equals(other.RootCACert)
+}
+
+// CopyRef copies the current value of the DataStoreReqUpdateInfo
+// and returns a pointer to the new copy
+func (dsrui DataStoreReqUpdateInfo) CopyRef() types.RVTypePtr {
+	copied := dsrui.Copy().(DataStoreReqUpdateInfo)
+	return &copied
+}
+
+// Deref takes a pointer to the DataStoreReqUpdateInfo
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (dsrui *DataStoreReqUpdateInfo) Deref() types.RVType {
+	return *dsrui
+}
+
+// String returns the string representation of the DataStoreReqUpdateInfo
+func (dsrui DataStoreReqUpdateInfo) String() string {
+	return dsrui.FormatToString(0)
+}
+
+// FormatToString pretty-prints the DataStoreReqUpdateInfo using the provided indentation level
+func (dsrui DataStoreReqUpdateInfo) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("DataStoreReqUpdateInfo{\n")
+	fmt.Fprintf(&b, "%sVersion: %s,\n", indentationValues, dsrui.Version)
+	fmt.Fprintf(&b, "%sURL: %s,\n", indentationValues, dsrui.URL)
+	fmt.Fprintf(&b, "%sRequestHeaders: %s,\n", indentationValues, dsrui.RequestHeaders)
+	fmt.Fprintf(&b, "%sFormFields: %s,\n", indentationValues, dsrui.FormFields)
+	fmt.Fprintf(&b, "%sRootCACert: %s,\n", indentationValues, dsrui.RootCACert)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewDataStoreReqUpdateInfo returns a new DataStoreReqUpdateInfo
+func NewDataStoreReqUpdateInfo() DataStoreReqUpdateInfo {
+	return DataStoreReqUpdateInfo{
+		Version:        types.NewUInt32(0),
+		URL:            types.NewString(""),
+		RequestHeaders: types.NewList[DataStoreKeyValue](),
+		FormFields:     types.NewList[DataStoreKeyValue](),
+		RootCACert:     types.NewBuffer(nil),
+	}
+
+}

@@ -1,0 +1,71 @@
+// Package protocol implements the Matchmake Extension protocol
+package protocol
+
+import (
+	"fmt"
+
+	nex "github.com/PretendoNetwork/nex-go/v2"
+	"github.com/PretendoNetwork/nex-go/v2/types"
+	"github.com/ProtariumNetwork/nex-protocols-go/v2/globals"
+)
+
+func (protocol *Protocol) handleModifyCurrentGameAttribute(packet nex.PacketInterface) {
+	if protocol.ModifyCurrentGameAttribute == nil {
+		err := nex.NewError(nex.ResultCodes.Core.NotImplemented, "MatchmakeExtension::ModifyCurrentGameAttribute not implemented")
+
+		globals.Logger.Warning(err.Message)
+		globals.RespondError(packet, ProtocolID, err)
+
+		return
+	}
+
+	request := packet.RMCMessage()
+	callID := request.CallID
+	parameters := request.Parameters
+	endpoint := packet.Sender().Endpoint()
+	parametersStream := nex.NewByteStreamIn(parameters, endpoint.LibraryVersions(), endpoint.ByteStreamSettings())
+
+	var gid types.UInt32
+	var attribIndex types.UInt32
+	var newValue types.UInt32
+
+	var err error
+
+	err = gid.ExtractFrom(parametersStream)
+	if err != nil {
+		_, rmcError := protocol.ModifyCurrentGameAttribute(fmt.Errorf("failed to read gid from parameters. %s", err.Error()), packet, callID, gid, attribIndex, newValue)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	err = attribIndex.ExtractFrom(parametersStream)
+	if err != nil {
+		_, rmcError := protocol.ModifyCurrentGameAttribute(fmt.Errorf("failed to read attribIndex from parameters. %s", err.Error()), packet, callID, gid, attribIndex, newValue)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	err = newValue.ExtractFrom(parametersStream)
+	if err != nil {
+		_, rmcError := protocol.ModifyCurrentGameAttribute(fmt.Errorf("failed to read newValue from parameters. %s", err.Error()), packet, callID, gid, attribIndex, newValue)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	rmcMessage, rmcError := protocol.ModifyCurrentGameAttribute(nil, packet, callID, gid, attribIndex, newValue)
+	if rmcError != nil {
+		globals.RespondError(packet, ProtocolID, rmcError)
+		return
+	}
+
+	globals.Respond(packet, rmcMessage)
+}

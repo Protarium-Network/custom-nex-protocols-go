@@ -1,0 +1,134 @@
+// Package types implements all the types used by the DataStore protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+	datastore_types "github.com/ProtariumNetwork/nex-protocols-go/v2/nintendo/datastore/types"
+)
+
+// DataStoreAttachFileParam is a type within the DataStore protocol
+type DataStoreAttachFileParam struct {
+	types.Structure
+	PostParam   datastore_types.DataStorePreparePostParam
+	ReferDataID types.UInt64
+	ContentType types.String
+}
+
+// WriteTo writes the DataStoreAttachFileParam to the given writable
+func (dsafp DataStoreAttachFileParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	dsafp.PostParam.WriteTo(contentWritable)
+	dsafp.ReferDataID.WriteTo(contentWritable)
+	dsafp.ContentType.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	dsafp.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the DataStoreAttachFileParam from the given readable
+func (dsafp *DataStoreAttachFileParam) ExtractFrom(readable types.Readable) error {
+	if err := dsafp.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreAttachFileParam header. %s", err.Error())
+	}
+
+	if err := dsafp.PostParam.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreAttachFileParam.PostParam. %s", err.Error())
+	}
+
+	if err := dsafp.ReferDataID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreAttachFileParam.ReferDataID. %s", err.Error())
+	}
+
+	if err := dsafp.ContentType.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreAttachFileParam.ContentType. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of DataStoreAttachFileParam
+func (dsafp DataStoreAttachFileParam) Copy() types.RVType {
+	copied := NewDataStoreAttachFileParam()
+
+	copied.StructureVersion = dsafp.StructureVersion
+	copied.PostParam = dsafp.PostParam.Copy().(datastore_types.DataStorePreparePostParam)
+	copied.ReferDataID = dsafp.ReferDataID.Copy().(types.UInt64)
+	copied.ContentType = dsafp.ContentType.Copy().(types.String)
+
+	return copied
+}
+
+// Equals checks if the given DataStoreAttachFileParam contains the same data as the current DataStoreAttachFileParam
+func (dsafp DataStoreAttachFileParam) Equals(o types.RVType) bool {
+	if _, ok := o.(DataStoreAttachFileParam); !ok {
+		return false
+	}
+
+	other := o.(DataStoreAttachFileParam)
+
+	if dsafp.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !dsafp.PostParam.Equals(other.PostParam) {
+		return false
+	}
+
+	if !dsafp.ReferDataID.Equals(other.ReferDataID) {
+		return false
+	}
+
+	return dsafp.ContentType.Equals(other.ContentType)
+}
+
+// CopyRef copies the current value of the DataStoreAttachFileParam
+// and returns a pointer to the new copy
+func (dsafp DataStoreAttachFileParam) CopyRef() types.RVTypePtr {
+	copied := dsafp.Copy().(DataStoreAttachFileParam)
+	return &copied
+}
+
+// Deref takes a pointer to the DataStoreAttachFileParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (dsafp *DataStoreAttachFileParam) Deref() types.RVType {
+	return *dsafp
+}
+
+// String returns the string representation of the DataStoreAttachFileParam
+func (dsafp DataStoreAttachFileParam) String() string {
+	return dsafp.FormatToString(0)
+}
+
+// FormatToString pretty-prints the DataStoreAttachFileParam using the provided indentation level
+func (dsafp DataStoreAttachFileParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("DataStoreAttachFileParam{\n")
+	fmt.Fprintf(&b, "%sPostParam: %s,\n", indentationValues, dsafp.PostParam.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sReferDataID: %s,\n", indentationValues, dsafp.ReferDataID)
+	fmt.Fprintf(&b, "%sContentType: %s,\n", indentationValues, dsafp.ContentType)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewDataStoreAttachFileParam returns a new DataStoreAttachFileParam
+func NewDataStoreAttachFileParam() DataStoreAttachFileParam {
+	return DataStoreAttachFileParam{
+		PostParam:   datastore_types.NewDataStorePreparePostParam(),
+		ReferDataID: types.NewUInt64(0),
+		ContentType: types.NewString(""),
+	}
+
+}

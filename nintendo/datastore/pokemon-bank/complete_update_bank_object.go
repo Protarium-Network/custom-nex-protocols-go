@@ -1,0 +1,72 @@
+// Package protocol implements the DataStorePokemonBank protocol
+package protocol
+
+import (
+	"fmt"
+
+	nex "github.com/PretendoNetwork/nex-go/v2"
+	"github.com/PretendoNetwork/nex-go/v2/types"
+	datastore_pokemon_bank_types "github.com/ProtariumNetwork/nex-protocols-go/v2/nintendo/datastore/pokemon-bank/types"
+	"github.com/ProtariumNetwork/nex-protocols-go/v2/globals"
+)
+
+func (protocol *Protocol) handleCompleteUpdateBankObject(packet nex.PacketInterface) {
+	if protocol.CompleteUpdateBankObject == nil {
+		err := nex.NewError(nex.ResultCodes.Core.NotImplemented, "DataStorePokemonBank::CompleteUpdateBankObject not implemented")
+
+		globals.Logger.Warning(err.Message)
+		globals.RespondError(packet, ProtocolID, err)
+
+		return
+	}
+
+	request := packet.RMCMessage()
+	callID := request.CallID
+	parameters := request.Parameters
+	endpoint := packet.Sender().Endpoint()
+	parametersStream := nex.NewByteStreamIn(parameters, endpoint.LibraryVersions(), endpoint.ByteStreamSettings())
+
+	var slotID types.UInt16
+	transactionParam := datastore_pokemon_bank_types.NewBankTransactionParam()
+	var isForce types.Bool
+
+	var err error
+
+	err = slotID.ExtractFrom(parametersStream)
+	if err != nil {
+		_, rmcError := protocol.CompleteUpdateBankObject(fmt.Errorf("failed to read slotID from parameters. %s", err.Error()), packet, callID, slotID, transactionParam, isForce)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	err = transactionParam.ExtractFrom(parametersStream)
+	if err != nil {
+		_, rmcError := protocol.CompleteUpdateBankObject(fmt.Errorf("failed to read transactionParam from parameters. %s", err.Error()), packet, callID, slotID, transactionParam, isForce)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	err = isForce.ExtractFrom(parametersStream)
+	if err != nil {
+		_, rmcError := protocol.CompleteUpdateBankObject(fmt.Errorf("failed to read isForce from parameters. %s", err.Error()), packet, callID, slotID, transactionParam, isForce)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	rmcMessage, rmcError := protocol.CompleteUpdateBankObject(nil, packet, callID, slotID, transactionParam, isForce)
+	if rmcError != nil {
+		globals.RespondError(packet, ProtocolID, rmcError)
+		return
+	}
+
+	globals.Respond(packet, rmcMessage)
+}

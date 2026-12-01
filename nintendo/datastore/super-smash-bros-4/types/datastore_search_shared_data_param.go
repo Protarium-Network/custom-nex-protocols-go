@@ -1,0 +1,185 @@
+// Package types implements all the types used by the DataStoreSuperSmashBros.4 protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// DataStoreSearchSharedDataParam is a type within the DataStoreSuperSmashBros.4 protocol
+type DataStoreSearchSharedDataParam struct {
+	types.Structure
+	DataType    types.UInt8
+	Owner       types.UInt32
+	Region      types.UInt8
+	Attribute1  types.UInt8
+	Attribute2  types.UInt8
+	Fighter     types.UInt8
+	ResultRange types.ResultRange
+}
+
+// WriteTo writes the DataStoreSearchSharedDataParam to the given writable
+func (dsssdp DataStoreSearchSharedDataParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	dsssdp.DataType.WriteTo(contentWritable)
+	dsssdp.Owner.WriteTo(contentWritable)
+	dsssdp.Region.WriteTo(contentWritable)
+	dsssdp.Attribute1.WriteTo(contentWritable)
+	dsssdp.Attribute2.WriteTo(contentWritable)
+	dsssdp.Fighter.WriteTo(contentWritable)
+	dsssdp.ResultRange.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	dsssdp.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the DataStoreSearchSharedDataParam from the given readable
+func (dsssdp *DataStoreSearchSharedDataParam) ExtractFrom(readable types.Readable) error {
+	if err := dsssdp.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSearchSharedDataParam header. %s", err.Error())
+	}
+
+	if err := dsssdp.DataType.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSearchSharedDataParam.DataType. %s", err.Error())
+	}
+
+	if err := dsssdp.Owner.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSearchSharedDataParam.Owner. %s", err.Error())
+	}
+
+	if err := dsssdp.Region.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSearchSharedDataParam.Region. %s", err.Error())
+	}
+
+	if err := dsssdp.Attribute1.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSearchSharedDataParam.Attribute1. %s", err.Error())
+	}
+
+	if err := dsssdp.Attribute2.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSearchSharedDataParam.Attribute2. %s", err.Error())
+	}
+
+	if err := dsssdp.Fighter.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSearchSharedDataParam.Fighter. %s", err.Error())
+	}
+
+	if err := dsssdp.ResultRange.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSearchSharedDataParam.ResultRange. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of DataStoreSearchSharedDataParam
+func (dsssdp DataStoreSearchSharedDataParam) Copy() types.RVType {
+	copied := NewDataStoreSearchSharedDataParam()
+
+	copied.StructureVersion = dsssdp.StructureVersion
+	copied.DataType = dsssdp.DataType.Copy().(types.UInt8)
+	copied.Owner = dsssdp.Owner.Copy().(types.UInt32)
+	copied.Region = dsssdp.Region.Copy().(types.UInt8)
+	copied.Attribute1 = dsssdp.Attribute1.Copy().(types.UInt8)
+	copied.Attribute2 = dsssdp.Attribute2.Copy().(types.UInt8)
+	copied.Fighter = dsssdp.Fighter.Copy().(types.UInt8)
+	copied.ResultRange = dsssdp.ResultRange.Copy().(types.ResultRange)
+
+	return copied
+}
+
+// Equals checks if the given DataStoreSearchSharedDataParam contains the same data as the current DataStoreSearchSharedDataParam
+func (dsssdp DataStoreSearchSharedDataParam) Equals(o types.RVType) bool {
+	if _, ok := o.(DataStoreSearchSharedDataParam); !ok {
+		return false
+	}
+
+	other := o.(DataStoreSearchSharedDataParam)
+
+	if dsssdp.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !dsssdp.DataType.Equals(other.DataType) {
+		return false
+	}
+
+	if !dsssdp.Owner.Equals(other.Owner) {
+		return false
+	}
+
+	if !dsssdp.Region.Equals(other.Region) {
+		return false
+	}
+
+	if !dsssdp.Attribute1.Equals(other.Attribute1) {
+		return false
+	}
+
+	if !dsssdp.Attribute2.Equals(other.Attribute2) {
+		return false
+	}
+
+	if !dsssdp.Fighter.Equals(other.Fighter) {
+		return false
+	}
+
+	return dsssdp.ResultRange.Equals(other.ResultRange)
+}
+
+// CopyRef copies the current value of the DataStoreSearchSharedDataParam
+// and returns a pointer to the new copy
+func (dsssdp DataStoreSearchSharedDataParam) CopyRef() types.RVTypePtr {
+	copied := dsssdp.Copy().(DataStoreSearchSharedDataParam)
+	return &copied
+}
+
+// Deref takes a pointer to the DataStoreSearchSharedDataParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (dsssdp *DataStoreSearchSharedDataParam) Deref() types.RVType {
+	return *dsssdp
+}
+
+// String returns the string representation of the DataStoreSearchSharedDataParam
+func (dsssdp DataStoreSearchSharedDataParam) String() string {
+	return dsssdp.FormatToString(0)
+}
+
+// FormatToString pretty-prints the DataStoreSearchSharedDataParam using the provided indentation level
+func (dsssdp DataStoreSearchSharedDataParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("DataStoreSearchSharedDataParam{\n")
+	fmt.Fprintf(&b, "%sDataType: %s,\n", indentationValues, dsssdp.DataType)
+	fmt.Fprintf(&b, "%sOwner: %s,\n", indentationValues, dsssdp.Owner)
+	fmt.Fprintf(&b, "%sRegion: %s,\n", indentationValues, dsssdp.Region)
+	fmt.Fprintf(&b, "%sAttribute1: %s,\n", indentationValues, dsssdp.Attribute1)
+	fmt.Fprintf(&b, "%sAttribute2: %s,\n", indentationValues, dsssdp.Attribute2)
+	fmt.Fprintf(&b, "%sFighter: %s,\n", indentationValues, dsssdp.Fighter)
+	fmt.Fprintf(&b, "%sResultRange: %s,\n", indentationValues, dsssdp.ResultRange.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewDataStoreSearchSharedDataParam returns a new DataStoreSearchSharedDataParam
+func NewDataStoreSearchSharedDataParam() DataStoreSearchSharedDataParam {
+	return DataStoreSearchSharedDataParam{
+		DataType:    types.NewUInt8(0),
+		Owner:       types.NewUInt32(0),
+		Region:      types.NewUInt8(0),
+		Attribute1:  types.NewUInt8(0),
+		Attribute2:  types.NewUInt8(0),
+		Fighter:     types.NewUInt8(0),
+		ResultRange: types.NewResultRange(),
+	}
+
+}

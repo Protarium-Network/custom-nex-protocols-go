@@ -1,0 +1,133 @@
+// Package types implements all the types used by the DataStore protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// GlobalTradeStationSearchPokemonResult is a type within the DataStore protocol
+type GlobalTradeStationSearchPokemonResult struct {
+	types.Structure
+	TotalCount     types.UInt32
+	Result         types.List[GlobalTradeStationData]
+	TotalCountType types.UInt8
+}
+
+// WriteTo writes the GlobalTradeStationSearchPokemonResult to the given writable
+func (gtsspr GlobalTradeStationSearchPokemonResult) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	gtsspr.TotalCount.WriteTo(contentWritable)
+	gtsspr.Result.WriteTo(contentWritable)
+	gtsspr.TotalCountType.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	gtsspr.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the GlobalTradeStationSearchPokemonResult from the given readable
+func (gtsspr *GlobalTradeStationSearchPokemonResult) ExtractFrom(readable types.Readable) error {
+	if err := gtsspr.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationSearchPokemonResult header. %s", err.Error())
+	}
+
+	if err := gtsspr.TotalCount.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationSearchPokemonResult.TotalCount. %s", err.Error())
+	}
+
+	if err := gtsspr.Result.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationSearchPokemonResult.Result. %s", err.Error())
+	}
+
+	if err := gtsspr.TotalCountType.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationSearchPokemonResult.TotalCountType. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of GlobalTradeStationSearchPokemonResult
+func (gtsspr GlobalTradeStationSearchPokemonResult) Copy() types.RVType {
+	copied := NewGlobalTradeStationSearchPokemonResult()
+
+	copied.StructureVersion = gtsspr.StructureVersion
+	copied.TotalCount = gtsspr.TotalCount.Copy().(types.UInt32)
+	copied.Result = gtsspr.Result.Copy().(types.List[GlobalTradeStationData])
+	copied.TotalCountType = gtsspr.TotalCountType.Copy().(types.UInt8)
+
+	return copied
+}
+
+// Equals checks if the given GlobalTradeStationSearchPokemonResult contains the same data as the current GlobalTradeStationSearchPokemonResult
+func (gtsspr GlobalTradeStationSearchPokemonResult) Equals(o types.RVType) bool {
+	if _, ok := o.(GlobalTradeStationSearchPokemonResult); !ok {
+		return false
+	}
+
+	other := o.(GlobalTradeStationSearchPokemonResult)
+
+	if gtsspr.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !gtsspr.TotalCount.Equals(other.TotalCount) {
+		return false
+	}
+
+	if !gtsspr.Result.Equals(other.Result) {
+		return false
+	}
+
+	return gtsspr.TotalCountType.Equals(other.TotalCountType)
+}
+
+// CopyRef copies the current value of the GlobalTradeStationSearchPokemonResult
+// and returns a pointer to the new copy
+func (gtsspr GlobalTradeStationSearchPokemonResult) CopyRef() types.RVTypePtr {
+	copied := gtsspr.Copy().(GlobalTradeStationSearchPokemonResult)
+	return &copied
+}
+
+// Deref takes a pointer to the GlobalTradeStationSearchPokemonResult
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (gtsspr *GlobalTradeStationSearchPokemonResult) Deref() types.RVType {
+	return *gtsspr
+}
+
+// String returns the string representation of the GlobalTradeStationSearchPokemonResult
+func (gtsspr GlobalTradeStationSearchPokemonResult) String() string {
+	return gtsspr.FormatToString(0)
+}
+
+// FormatToString pretty-prints the GlobalTradeStationSearchPokemonResult using the provided indentation level
+func (gtsspr GlobalTradeStationSearchPokemonResult) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("GlobalTradeStationSearchPokemonResult{\n")
+	fmt.Fprintf(&b, "%sTotalCount: %s,\n", indentationValues, gtsspr.TotalCount)
+	fmt.Fprintf(&b, "%sResult: %s,\n", indentationValues, gtsspr.Result)
+	fmt.Fprintf(&b, "%sTotalCountType: %s,\n", indentationValues, gtsspr.TotalCountType)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewGlobalTradeStationSearchPokemonResult returns a new GlobalTradeStationSearchPokemonResult
+func NewGlobalTradeStationSearchPokemonResult() GlobalTradeStationSearchPokemonResult {
+	return GlobalTradeStationSearchPokemonResult{
+		TotalCount:     types.NewUInt32(0),
+		Result:         types.NewList[GlobalTradeStationData](),
+		TotalCountType: types.NewUInt8(0),
+	}
+
+}

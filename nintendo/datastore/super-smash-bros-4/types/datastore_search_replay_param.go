@@ -1,0 +1,146 @@
+// Package types implements all the types used by the DataStoreSuperSmashBros.4 protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// DataStoreSearchReplayParam is a type within the DataStoreSuperSmashBros.4 protocol
+type DataStoreSearchReplayParam struct {
+	types.Structure
+	Mode        types.UInt8
+	Style       types.UInt8
+	Fighter     types.UInt8
+	ResultRange types.ResultRange
+}
+
+// WriteTo writes the DataStoreSearchReplayParam to the given writable
+func (dssrp DataStoreSearchReplayParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	dssrp.Mode.WriteTo(contentWritable)
+	dssrp.Style.WriteTo(contentWritable)
+	dssrp.Fighter.WriteTo(contentWritable)
+	dssrp.ResultRange.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	dssrp.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the DataStoreSearchReplayParam from the given readable
+func (dssrp *DataStoreSearchReplayParam) ExtractFrom(readable types.Readable) error {
+	if err := dssrp.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSearchReplayParam header. %s", err.Error())
+	}
+
+	if err := dssrp.Mode.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSearchReplayParam.Mode. %s", err.Error())
+	}
+
+	if err := dssrp.Style.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSearchReplayParam.Style. %s", err.Error())
+	}
+
+	if err := dssrp.Fighter.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSearchReplayParam.Fighter. %s", err.Error())
+	}
+
+	if err := dssrp.ResultRange.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSearchReplayParam.ResultRange. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of DataStoreSearchReplayParam
+func (dssrp DataStoreSearchReplayParam) Copy() types.RVType {
+	copied := NewDataStoreSearchReplayParam()
+
+	copied.StructureVersion = dssrp.StructureVersion
+	copied.Mode = dssrp.Mode.Copy().(types.UInt8)
+	copied.Style = dssrp.Style.Copy().(types.UInt8)
+	copied.Fighter = dssrp.Fighter.Copy().(types.UInt8)
+	copied.ResultRange = dssrp.ResultRange.Copy().(types.ResultRange)
+
+	return copied
+}
+
+// Equals checks if the given DataStoreSearchReplayParam contains the same data as the current DataStoreSearchReplayParam
+func (dssrp DataStoreSearchReplayParam) Equals(o types.RVType) bool {
+	if _, ok := o.(DataStoreSearchReplayParam); !ok {
+		return false
+	}
+
+	other := o.(DataStoreSearchReplayParam)
+
+	if dssrp.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !dssrp.Mode.Equals(other.Mode) {
+		return false
+	}
+
+	if !dssrp.Style.Equals(other.Style) {
+		return false
+	}
+
+	if !dssrp.Fighter.Equals(other.Fighter) {
+		return false
+	}
+
+	return dssrp.ResultRange.Equals(other.ResultRange)
+}
+
+// CopyRef copies the current value of the DataStoreSearchReplayParam
+// and returns a pointer to the new copy
+func (dssrp DataStoreSearchReplayParam) CopyRef() types.RVTypePtr {
+	copied := dssrp.Copy().(DataStoreSearchReplayParam)
+	return &copied
+}
+
+// Deref takes a pointer to the DataStoreSearchReplayParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (dssrp *DataStoreSearchReplayParam) Deref() types.RVType {
+	return *dssrp
+}
+
+// String returns the string representation of the DataStoreSearchReplayParam
+func (dssrp DataStoreSearchReplayParam) String() string {
+	return dssrp.FormatToString(0)
+}
+
+// FormatToString pretty-prints the DataStoreSearchReplayParam using the provided indentation level
+func (dssrp DataStoreSearchReplayParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("DataStoreSearchReplayParam{\n")
+	fmt.Fprintf(&b, "%sMode: %s,\n", indentationValues, dssrp.Mode)
+	fmt.Fprintf(&b, "%sStyle: %s,\n", indentationValues, dssrp.Style)
+	fmt.Fprintf(&b, "%sFighter: %s,\n", indentationValues, dssrp.Fighter)
+	fmt.Fprintf(&b, "%sResultRange: %s,\n", indentationValues, dssrp.ResultRange.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewDataStoreSearchReplayParam returns a new DataStoreSearchReplayParam
+func NewDataStoreSearchReplayParam() DataStoreSearchReplayParam {
+	return DataStoreSearchReplayParam{
+		Mode:        types.NewUInt8(0),
+		Style:       types.NewUInt8(0),
+		Fighter:     types.NewUInt8(0),
+		ResultRange: types.NewResultRange(),
+	}
+
+}

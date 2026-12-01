@@ -1,0 +1,164 @@
+// Package types implements all the types used by the ServiceItem protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// ServiceItemGetServiceItemRightParam is a type within the ServiceItem protocol
+type ServiceItemGetServiceItemRightParam struct {
+	types.Structure
+	ReferenceID types.String
+	DeviceID    types.String
+	UniqueID    types.UInt32
+	ItemGroup   types.UInt8
+	Platform    types.UInt8 // * Revision 1
+}
+
+// WriteTo writes the ServiceItemGetServiceItemRightParam to the given writable
+func (sigsirp ServiceItemGetServiceItemRightParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	sigsirp.ReferenceID.WriteTo(contentWritable)
+	sigsirp.DeviceID.WriteTo(contentWritable)
+	sigsirp.UniqueID.WriteTo(contentWritable)
+	sigsirp.ItemGroup.WriteTo(contentWritable)
+
+	if sigsirp.StructureVersion >= 1 {
+		sigsirp.Platform.WriteTo(contentWritable)
+	}
+
+	content := contentWritable.Bytes()
+
+	sigsirp.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the ServiceItemGetServiceItemRightParam from the given readable
+func (sigsirp *ServiceItemGetServiceItemRightParam) ExtractFrom(readable types.Readable) error {
+	if err := sigsirp.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemGetServiceItemRightParam header. %s", err.Error())
+	}
+
+	if err := sigsirp.ReferenceID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemGetServiceItemRightParam.ReferenceID. %s", err.Error())
+	}
+
+	if err := sigsirp.DeviceID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemGetServiceItemRightParam.DeviceID. %s", err.Error())
+	}
+
+	if err := sigsirp.UniqueID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemGetServiceItemRightParam.UniqueID. %s", err.Error())
+	}
+
+	if err := sigsirp.ItemGroup.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemGetServiceItemRightParam.ItemGroup. %s", err.Error())
+	}
+
+	if sigsirp.StructureVersion >= 1 {
+		if err := sigsirp.Platform.ExtractFrom(readable); err != nil {
+			return fmt.Errorf("failed to extract ServiceItemGetServiceItemRightParam.Platform. %s", err.Error())
+		}
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of ServiceItemGetServiceItemRightParam
+func (sigsirp ServiceItemGetServiceItemRightParam) Copy() types.RVType {
+	copied := NewServiceItemGetServiceItemRightParam()
+
+	copied.StructureVersion = sigsirp.StructureVersion
+	copied.ReferenceID = sigsirp.ReferenceID.Copy().(types.String)
+	copied.DeviceID = sigsirp.DeviceID.Copy().(types.String)
+	copied.UniqueID = sigsirp.UniqueID.Copy().(types.UInt32)
+	copied.ItemGroup = sigsirp.ItemGroup.Copy().(types.UInt8)
+	copied.Platform = sigsirp.Platform.Copy().(types.UInt8)
+
+	return copied
+}
+
+// Equals checks if the given ServiceItemGetServiceItemRightParam contains the same data as the current ServiceItemGetServiceItemRightParam
+func (sigsirp ServiceItemGetServiceItemRightParam) Equals(o types.RVType) bool {
+	if _, ok := o.(ServiceItemGetServiceItemRightParam); !ok {
+		return false
+	}
+
+	other := o.(ServiceItemGetServiceItemRightParam)
+
+	if sigsirp.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !sigsirp.ReferenceID.Equals(other.ReferenceID) {
+		return false
+	}
+
+	if !sigsirp.DeviceID.Equals(other.DeviceID) {
+		return false
+	}
+
+	if !sigsirp.UniqueID.Equals(other.UniqueID) {
+		return false
+	}
+
+	if !sigsirp.ItemGroup.Equals(other.ItemGroup) {
+		return false
+	}
+
+	return sigsirp.Platform.Equals(other.Platform)
+}
+
+// CopyRef copies the current value of the ServiceItemGetServiceItemRightParam
+// and returns a pointer to the new copy
+func (sigsirp ServiceItemGetServiceItemRightParam) CopyRef() types.RVTypePtr {
+	copied := sigsirp.Copy().(ServiceItemGetServiceItemRightParam)
+	return &copied
+}
+
+// Deref takes a pointer to the ServiceItemGetServiceItemRightParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (sigsirp *ServiceItemGetServiceItemRightParam) Deref() types.RVType {
+	return *sigsirp
+}
+
+// String returns the string representation of the ServiceItemGetServiceItemRightParam
+func (sigsirp ServiceItemGetServiceItemRightParam) String() string {
+	return sigsirp.FormatToString(0)
+}
+
+// FormatToString pretty-prints the ServiceItemGetServiceItemRightParam using the provided indentation level
+func (sigsirp ServiceItemGetServiceItemRightParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("ServiceItemGetServiceItemRightParam{\n")
+	fmt.Fprintf(&b, "%sReferenceID: %s,\n", indentationValues, sigsirp.ReferenceID)
+	fmt.Fprintf(&b, "%sDeviceID: %s,\n", indentationValues, sigsirp.DeviceID)
+	fmt.Fprintf(&b, "%sUniqueID: %s,\n", indentationValues, sigsirp.UniqueID)
+	fmt.Fprintf(&b, "%sItemGroup: %s,\n", indentationValues, sigsirp.ItemGroup)
+	fmt.Fprintf(&b, "%sPlatform: %s,\n", indentationValues, sigsirp.Platform)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewServiceItemGetServiceItemRightParam returns a new ServiceItemGetServiceItemRightParam
+func NewServiceItemGetServiceItemRightParam() ServiceItemGetServiceItemRightParam {
+	return ServiceItemGetServiceItemRightParam{
+		ReferenceID: types.NewString(""),
+		DeviceID:    types.NewString(""),
+		UniqueID:    types.NewUInt32(0),
+		ItemGroup:   types.NewUInt8(0),
+		Platform:    types.NewUInt8(0),
+	}
+
+}

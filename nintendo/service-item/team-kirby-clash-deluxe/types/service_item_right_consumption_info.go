@@ -1,0 +1,121 @@
+// Package types implements all the types used by the ServiceItem protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// ServiceItemRightConsumptionInfo is a type within the ServiceItem protocol
+type ServiceItemRightConsumptionInfo struct {
+	types.Structure
+	ServiceItemRightInfo
+	AccountRights types.List[ServiceItemAccountRightConsumption]
+}
+
+// WriteTo writes the ServiceItemRightConsumptionInfo to the given writable
+func (sirci ServiceItemRightConsumptionInfo) WriteTo(writable types.Writable) {
+	sirci.ServiceItemRightInfo.WriteTo(writable)
+
+	contentWritable := writable.CopyNew()
+
+	sirci.AccountRights.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	sirci.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the ServiceItemRightConsumptionInfo from the given readable
+func (sirci *ServiceItemRightConsumptionInfo) ExtractFrom(readable types.Readable) error {
+	if err := sirci.ServiceItemRightInfo.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemRightConsumptionInfo.ServiceItemRightInfo. %s", err.Error())
+	}
+
+	if err := sirci.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemRightConsumptionInfo header. %s", err.Error())
+	}
+
+	if err := sirci.AccountRights.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemRightConsumptionInfo.AccountRights. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of ServiceItemRightConsumptionInfo
+func (sirci ServiceItemRightConsumptionInfo) Copy() types.RVType {
+	copied := NewServiceItemRightConsumptionInfo()
+
+	copied.StructureVersion = sirci.StructureVersion
+	copied.ServiceItemRightInfo = sirci.ServiceItemRightInfo.Copy().(ServiceItemRightInfo)
+	copied.AccountRights = sirci.AccountRights.Copy().(types.List[ServiceItemAccountRightConsumption])
+
+	return copied
+}
+
+// Equals checks if the given ServiceItemRightConsumptionInfo contains the same data as the current ServiceItemRightConsumptionInfo
+func (sirci ServiceItemRightConsumptionInfo) Equals(o types.RVType) bool {
+	if _, ok := o.(ServiceItemRightConsumptionInfo); !ok {
+		return false
+	}
+
+	other := o.(ServiceItemRightConsumptionInfo)
+
+	if sirci.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !sirci.ServiceItemRightInfo.Equals(other.ServiceItemRightInfo) {
+		return false
+	}
+
+	return sirci.AccountRights.Equals(other.AccountRights)
+}
+
+// CopyRef copies the current value of the ServiceItemRightConsumptionInfo
+// and returns a pointer to the new copy
+func (sirci ServiceItemRightConsumptionInfo) CopyRef() types.RVTypePtr {
+	copied := sirci.Copy().(ServiceItemRightConsumptionInfo)
+	return &copied
+}
+
+// Deref takes a pointer to the ServiceItemRightConsumptionInfo
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (sirci *ServiceItemRightConsumptionInfo) Deref() types.RVType {
+	return *sirci
+}
+
+// String returns the string representation of the ServiceItemRightConsumptionInfo
+func (sirci ServiceItemRightConsumptionInfo) String() string {
+	return sirci.FormatToString(0)
+}
+
+// FormatToString pretty-prints the ServiceItemRightConsumptionInfo using the provided indentation level
+func (sirci ServiceItemRightConsumptionInfo) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("ServiceItemRightConsumptionInfo{\n")
+	fmt.Fprintf(&b, "%sServiceItemRightInfo (parent): %s,\n", indentationValues, sirci.ServiceItemRightInfo.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sAccountRights: %s,\n", indentationValues, sirci.AccountRights)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewServiceItemRightConsumptionInfo returns a new ServiceItemRightConsumptionInfo
+func NewServiceItemRightConsumptionInfo() ServiceItemRightConsumptionInfo {
+	return ServiceItemRightConsumptionInfo{
+		ServiceItemRightInfo: NewServiceItemRightInfo(),
+		AccountRights:        types.NewList[ServiceItemAccountRightConsumption](),
+	}
+
+}

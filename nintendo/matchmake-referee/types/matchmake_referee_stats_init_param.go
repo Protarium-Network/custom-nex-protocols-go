@@ -1,0 +1,120 @@
+// Package types implements all the types used by the MatchmakeReferee protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// MatchmakeRefereeStatsInitParam is a type within the MatchmakeReferee protocol
+type MatchmakeRefereeStatsInitParam struct {
+	types.Structure
+	Category           types.UInt32
+	InitialRatingValue types.UInt32
+}
+
+// WriteTo writes the MatchmakeRefereeStatsInitParam to the given writable
+func (mrsip MatchmakeRefereeStatsInitParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	mrsip.Category.WriteTo(contentWritable)
+	mrsip.InitialRatingValue.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	mrsip.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the MatchmakeRefereeStatsInitParam from the given readable
+func (mrsip *MatchmakeRefereeStatsInitParam) ExtractFrom(readable types.Readable) error {
+	if err := mrsip.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MatchmakeRefereeStatsInitParam header. %s", err.Error())
+	}
+
+	if err := mrsip.Category.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MatchmakeRefereeStatsInitParam.Category. %s", err.Error())
+	}
+
+	if err := mrsip.InitialRatingValue.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MatchmakeRefereeStatsInitParam.InitialRatingValue. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of MatchmakeRefereeStatsInitParam
+func (mrsip MatchmakeRefereeStatsInitParam) Copy() types.RVType {
+	copied := NewMatchmakeRefereeStatsInitParam()
+
+	copied.StructureVersion = mrsip.StructureVersion
+	copied.Category = mrsip.Category.Copy().(types.UInt32)
+	copied.InitialRatingValue = mrsip.InitialRatingValue.Copy().(types.UInt32)
+
+	return copied
+}
+
+// Equals checks if the given MatchmakeRefereeStatsInitParam contains the same data as the current MatchmakeRefereeStatsInitParam
+func (mrsip MatchmakeRefereeStatsInitParam) Equals(o types.RVType) bool {
+	if _, ok := o.(MatchmakeRefereeStatsInitParam); !ok {
+		return false
+	}
+
+	other := o.(MatchmakeRefereeStatsInitParam)
+
+	if mrsip.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !mrsip.Category.Equals(other.Category) {
+		return false
+	}
+
+	return mrsip.InitialRatingValue.Equals(other.InitialRatingValue)
+}
+
+// CopyRef copies the current value of the MatchmakeRefereeStatsInitParam
+// and returns a pointer to the new copy
+func (mrsip MatchmakeRefereeStatsInitParam) CopyRef() types.RVTypePtr {
+	copied := mrsip.Copy().(MatchmakeRefereeStatsInitParam)
+	return &copied
+}
+
+// Deref takes a pointer to the MatchmakeRefereeStatsInitParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (mrsip *MatchmakeRefereeStatsInitParam) Deref() types.RVType {
+	return *mrsip
+}
+
+// String returns the string representation of the MatchmakeRefereeStatsInitParam
+func (mrsip MatchmakeRefereeStatsInitParam) String() string {
+	return mrsip.FormatToString(0)
+}
+
+// FormatToString pretty-prints the MatchmakeRefereeStatsInitParam using the provided indentation level
+func (mrsip MatchmakeRefereeStatsInitParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("MatchmakeRefereeStatsInitParam{\n")
+	fmt.Fprintf(&b, "%sCategory: %s,\n", indentationValues, mrsip.Category)
+	fmt.Fprintf(&b, "%sInitialRatingValue: %s,\n", indentationValues, mrsip.InitialRatingValue)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewMatchmakeRefereeStatsInitParam returns a new MatchmakeRefereeStatsInitParam
+func NewMatchmakeRefereeStatsInitParam() MatchmakeRefereeStatsInitParam {
+	return MatchmakeRefereeStatsInitParam{
+		Category:           types.NewUInt32(0),
+		InitialRatingValue: types.NewUInt32(0),
+	}
+
+}

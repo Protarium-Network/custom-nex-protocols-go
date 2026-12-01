@@ -1,0 +1,171 @@
+// Package types implements all the types used by the DataStore protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2"
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// DataStoreReqGetInfo is a type within the DataStore protocol
+type DataStoreReqGetInfo struct {
+	types.Structure
+	URL            types.String
+	RequestHeaders types.List[DataStoreKeyValue]
+	Size           types.UInt32
+	RootCACert     types.Buffer
+	DataID         types.UInt64 // * NEX v3.5.0
+}
+
+// WriteTo writes the DataStoreReqGetInfo to the given writable
+func (dsrgi DataStoreReqGetInfo) WriteTo(writable types.Writable) {
+	stream := writable.(*nex.ByteStreamOut)
+	libraryVersion := stream.LibraryVersions.DataStore
+
+	contentWritable := writable.CopyNew()
+
+	dsrgi.URL.WriteTo(contentWritable)
+	dsrgi.RequestHeaders.WriteTo(contentWritable)
+	dsrgi.Size.WriteTo(contentWritable)
+	dsrgi.RootCACert.WriteTo(contentWritable)
+
+	if libraryVersion.GreaterOrEqual("3.5.0") {
+		dsrgi.DataID.WriteTo(contentWritable)
+	}
+
+	content := contentWritable.Bytes()
+
+	dsrgi.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the DataStoreReqGetInfo from the given readable
+func (dsrgi *DataStoreReqGetInfo) ExtractFrom(readable types.Readable) error {
+	stream := readable.(*nex.ByteStreamIn)
+	libraryVersion := stream.LibraryVersions.DataStore
+
+	if err := dsrgi.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqGetInfo header. %s", err.Error())
+	}
+
+	if err := dsrgi.URL.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqGetInfo.URL. %s", err.Error())
+	}
+
+	if err := dsrgi.RequestHeaders.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqGetInfo.RequestHeaders. %s", err.Error())
+	}
+
+	if err := dsrgi.Size.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqGetInfo.Size. %s", err.Error())
+	}
+
+	if err := dsrgi.RootCACert.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqGetInfo.RootCACert. %s", err.Error())
+	}
+
+	if libraryVersion.GreaterOrEqual("3.5.0") {
+		if err := dsrgi.DataID.ExtractFrom(readable); err != nil {
+			return fmt.Errorf("failed to extract DataStoreReqGetInfo.DataID. %s", err.Error())
+		}
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of DataStoreReqGetInfo
+func (dsrgi DataStoreReqGetInfo) Copy() types.RVType {
+	copied := NewDataStoreReqGetInfo()
+
+	copied.StructureVersion = dsrgi.StructureVersion
+	copied.URL = dsrgi.URL.Copy().(types.String)
+	copied.RequestHeaders = dsrgi.RequestHeaders.Copy().(types.List[DataStoreKeyValue])
+	copied.Size = dsrgi.Size.Copy().(types.UInt32)
+	copied.RootCACert = dsrgi.RootCACert.Copy().(types.Buffer)
+	copied.DataID = dsrgi.DataID.Copy().(types.UInt64)
+
+	return copied
+}
+
+// Equals checks if the given DataStoreReqGetInfo contains the same data as the current DataStoreReqGetInfo
+func (dsrgi DataStoreReqGetInfo) Equals(o types.RVType) bool {
+	if _, ok := o.(DataStoreReqGetInfo); !ok {
+		return false
+	}
+
+	other := o.(DataStoreReqGetInfo)
+
+	if dsrgi.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !dsrgi.URL.Equals(other.URL) {
+		return false
+	}
+
+	if !dsrgi.RequestHeaders.Equals(other.RequestHeaders) {
+		return false
+	}
+
+	if !dsrgi.Size.Equals(other.Size) {
+		return false
+	}
+
+	if !dsrgi.RootCACert.Equals(other.RootCACert) {
+		return false
+	}
+
+	return dsrgi.DataID.Equals(other.DataID)
+}
+
+// CopyRef copies the current value of the DataStoreReqGetInfo
+// and returns a pointer to the new copy
+func (dsrgi DataStoreReqGetInfo) CopyRef() types.RVTypePtr {
+	copied := dsrgi.Copy().(DataStoreReqGetInfo)
+	return &copied
+}
+
+// Deref takes a pointer to the DataStoreReqGetInfo
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (dsrgi *DataStoreReqGetInfo) Deref() types.RVType {
+	return *dsrgi
+}
+
+// String returns the string representation of the DataStoreReqGetInfo
+func (dsrgi DataStoreReqGetInfo) String() string {
+	return dsrgi.FormatToString(0)
+}
+
+// FormatToString pretty-prints the DataStoreReqGetInfo using the provided indentation level
+func (dsrgi DataStoreReqGetInfo) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("DataStoreReqGetInfo{\n")
+	fmt.Fprintf(&b, "%sURL: %s,\n", indentationValues, dsrgi.URL)
+	fmt.Fprintf(&b, "%sRequestHeaders: %s,\n", indentationValues, dsrgi.RequestHeaders)
+	fmt.Fprintf(&b, "%sSize: %s,\n", indentationValues, dsrgi.Size)
+	fmt.Fprintf(&b, "%sRootCACert: %s,\n", indentationValues, dsrgi.RootCACert)
+	fmt.Fprintf(&b, "%sDataID: %s,\n", indentationValues, dsrgi.DataID)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewDataStoreReqGetInfo returns a new DataStoreReqGetInfo
+func NewDataStoreReqGetInfo() DataStoreReqGetInfo {
+	return DataStoreReqGetInfo{
+		URL:            types.NewString(""),
+		RequestHeaders: types.NewList[DataStoreKeyValue](),
+		Size:           types.NewUInt32(0),
+		RootCACert:     types.NewBuffer(nil),
+		DataID:         types.NewUInt64(0),
+	}
+
+}

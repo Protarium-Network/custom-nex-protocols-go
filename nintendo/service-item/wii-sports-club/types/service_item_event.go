@@ -1,0 +1,198 @@
+// Package types implements all the types used by the ServiceItem protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// ServiceItemEvent is a type within the ServiceItem protocol
+type ServiceItemEvent struct {
+	types.Structure
+	EventID           types.UInt64
+	ParamInt          types.Int32
+	ParamString       types.String
+	ParamBinary       types.QBuffer
+	PresentTicketType types.UInt32
+	PresentTicketNum  types.UInt32
+	TimeBegin         types.DateTime
+	TimeEnd           types.DateTime
+}
+
+// WriteTo writes the ServiceItemEvent to the given writable
+func (sie ServiceItemEvent) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	sie.EventID.WriteTo(contentWritable)
+	sie.ParamInt.WriteTo(contentWritable)
+	sie.ParamString.WriteTo(contentWritable)
+	sie.ParamBinary.WriteTo(contentWritable)
+	sie.PresentTicketType.WriteTo(contentWritable)
+	sie.PresentTicketNum.WriteTo(contentWritable)
+	sie.TimeBegin.WriteTo(contentWritable)
+	sie.TimeEnd.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	sie.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the ServiceItemEvent from the given readable
+func (sie *ServiceItemEvent) ExtractFrom(readable types.Readable) error {
+	if err := sie.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemEvent header. %s", err.Error())
+	}
+
+	if err := sie.EventID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemEvent.EventID. %s", err.Error())
+	}
+
+	if err := sie.ParamInt.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemEvent.ParamInt. %s", err.Error())
+	}
+
+	if err := sie.ParamString.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemEvent.ParamString. %s", err.Error())
+	}
+
+	if err := sie.ParamBinary.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemEvent.ParamBinary. %s", err.Error())
+	}
+
+	if err := sie.PresentTicketType.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemEvent.PresentTicketType. %s", err.Error())
+	}
+
+	if err := sie.PresentTicketNum.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemEvent.PresentTicketNum. %s", err.Error())
+	}
+
+	if err := sie.TimeBegin.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemEvent.TimeBegin. %s", err.Error())
+	}
+
+	if err := sie.TimeEnd.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemEvent.TimeEnd. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of ServiceItemEvent
+func (sie ServiceItemEvent) Copy() types.RVType {
+	copied := NewServiceItemEvent()
+
+	copied.StructureVersion = sie.StructureVersion
+	copied.EventID = sie.EventID.Copy().(types.UInt64)
+	copied.ParamInt = sie.ParamInt.Copy().(types.Int32)
+	copied.ParamString = sie.ParamString.Copy().(types.String)
+	copied.ParamBinary = sie.ParamBinary.Copy().(types.QBuffer)
+	copied.PresentTicketType = sie.PresentTicketType.Copy().(types.UInt32)
+	copied.PresentTicketNum = sie.PresentTicketNum.Copy().(types.UInt32)
+	copied.TimeBegin = sie.TimeBegin.Copy().(types.DateTime)
+	copied.TimeEnd = sie.TimeEnd.Copy().(types.DateTime)
+
+	return copied
+}
+
+// Equals checks if the given ServiceItemEvent contains the same data as the current ServiceItemEvent
+func (sie ServiceItemEvent) Equals(o types.RVType) bool {
+	if _, ok := o.(ServiceItemEvent); !ok {
+		return false
+	}
+
+	other := o.(ServiceItemEvent)
+
+	if sie.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !sie.EventID.Equals(other.EventID) {
+		return false
+	}
+
+	if !sie.ParamInt.Equals(other.ParamInt) {
+		return false
+	}
+
+	if !sie.ParamString.Equals(other.ParamString) {
+		return false
+	}
+
+	if !sie.ParamBinary.Equals(other.ParamBinary) {
+		return false
+	}
+
+	if !sie.PresentTicketType.Equals(other.PresentTicketType) {
+		return false
+	}
+
+	if !sie.PresentTicketNum.Equals(other.PresentTicketNum) {
+		return false
+	}
+
+	if !sie.TimeBegin.Equals(other.TimeBegin) {
+		return false
+	}
+
+	return sie.TimeEnd.Equals(other.TimeEnd)
+}
+
+// CopyRef copies the current value of the ServiceItemEvent
+// and returns a pointer to the new copy
+func (sie ServiceItemEvent) CopyRef() types.RVTypePtr {
+	copied := sie.Copy().(ServiceItemEvent)
+	return &copied
+}
+
+// Deref takes a pointer to the ServiceItemEvent
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (sie *ServiceItemEvent) Deref() types.RVType {
+	return *sie
+}
+
+// String returns the string representation of the ServiceItemEvent
+func (sie ServiceItemEvent) String() string {
+	return sie.FormatToString(0)
+}
+
+// FormatToString pretty-prints the ServiceItemEvent using the provided indentation level
+func (sie ServiceItemEvent) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("ServiceItemEvent{\n")
+	fmt.Fprintf(&b, "%sEventID: %s,\n", indentationValues, sie.EventID)
+	fmt.Fprintf(&b, "%sParamInt: %s,\n", indentationValues, sie.ParamInt)
+	fmt.Fprintf(&b, "%sParamString: %s,\n", indentationValues, sie.ParamString)
+	fmt.Fprintf(&b, "%sParamBinary: %s,\n", indentationValues, sie.ParamBinary)
+	fmt.Fprintf(&b, "%sPresentTicketType: %s,\n", indentationValues, sie.PresentTicketType)
+	fmt.Fprintf(&b, "%sPresentTicketNum: %s,\n", indentationValues, sie.PresentTicketNum)
+	fmt.Fprintf(&b, "%sTimeBegin: %s,\n", indentationValues, sie.TimeBegin.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sTimeEnd: %s,\n", indentationValues, sie.TimeEnd.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewServiceItemEvent returns a new ServiceItemEvent
+func NewServiceItemEvent() ServiceItemEvent {
+	return ServiceItemEvent{
+		EventID:           types.NewUInt64(0),
+		ParamInt:          types.NewInt32(0),
+		ParamString:       types.NewString(""),
+		ParamBinary:       types.NewQBuffer(nil),
+		PresentTicketType: types.NewUInt32(0),
+		PresentTicketNum:  types.NewUInt32(0),
+		TimeBegin:         types.NewDateTime(0),
+		TimeEnd:           types.NewDateTime(0),
+	}
+
+}

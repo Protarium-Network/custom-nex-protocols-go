@@ -1,0 +1,180 @@
+// Package types implements all the types used by the DataStoreMiitopia protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// MiiTubeSearchParam is a type within the DataStoreMiitopia protocol
+type MiiTubeSearchParam struct {
+	types.Structure
+	Name         types.String
+	Page         types.UInt32
+	Category     types.UInt8
+	Gender       types.UInt8
+	Country      types.UInt8
+	SearchType   types.UInt8
+	ResultOption types.UInt8
+}
+
+// WriteTo writes the MiiTubeSearchParam to the given variable
+func (mtsp MiiTubeSearchParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	mtsp.Name.WriteTo(contentWritable)
+	mtsp.Page.WriteTo(contentWritable)
+	mtsp.Category.WriteTo(contentWritable)
+	mtsp.Gender.WriteTo(contentWritable)
+	mtsp.Country.WriteTo(contentWritable)
+	mtsp.SearchType.WriteTo(contentWritable)
+	mtsp.ResultOption.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	mtsp.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the MiiTubeSearchParam from the given readable
+func (mtsp *MiiTubeSearchParam) ExtractFrom(readable types.Readable) error {
+	if err := mtsp.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MiiTubeSearchParam header. %s", err.Error())
+	}
+
+	if err := mtsp.Name.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MiiTubeSearchParam.Name. %s", err.Error())
+	}
+
+	if err := mtsp.Page.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MiiTubeSearchParam.Page. %s", err.Error())
+	}
+
+	if err := mtsp.Category.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MiiTubeSearchParam.Category. %s", err.Error())
+	}
+
+	if err := mtsp.Gender.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MiiTubeSearchParam.Gender. %s", err.Error())
+	}
+
+	if err := mtsp.Country.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MiiTubeSearchParam.Country. %s", err.Error())
+	}
+
+	if err := mtsp.SearchType.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MiiTubeSearchParam.SearchType. %s", err.Error())
+	}
+
+	if err := mtsp.ResultOption.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MiiTubeSearchParam.ResultOption. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of MiiTubeSearchParam
+func (mtsp MiiTubeSearchParam) Copy() types.RVType {
+	copied := NewMiiTubeSearchParam()
+
+	copied.Name = mtsp.Name
+	copied.Page = mtsp.Page
+	copied.Category = mtsp.Category
+	copied.Gender = mtsp.Gender
+	copied.Country = mtsp.Country
+	copied.SearchType = mtsp.SearchType
+	copied.ResultOption = mtsp.ResultOption
+
+	return copied
+}
+
+// Equals checks if the given MiiTubeSearchParam contains the same data as the current MiiTubeSearchParam
+func (mtsp MiiTubeSearchParam) Equals(o types.RVType) bool {
+	if _, ok := o.(MiiTubeSearchParam); !ok {
+		return false
+	}
+
+	other := o.(MiiTubeSearchParam)
+
+	if !mtsp.Name.Equals(other.Name) {
+		return false
+	}
+
+	if !mtsp.Page.Equals(other.Page) {
+		return false
+	}
+
+	if !mtsp.Category.Equals(other.Category) {
+		return false
+	}
+
+	if !mtsp.Gender.Equals(other.Gender) {
+		return false
+	}
+
+	if !mtsp.Country.Equals(other.Country) {
+		return false
+	}
+
+	if !mtsp.SearchType.Equals(other.SearchType) {
+		return false
+	}
+
+	return mtsp.ResultOption.Equals(other.ResultOption)
+}
+
+// CopyRef copies the current value of the MiiTubeSearchParam
+// and returns a pointer to the new copy
+func (mtsp MiiTubeSearchParam) CopyRef() types.RVTypePtr {
+	copied := mtsp.Copy().(MiiTubeSearchParam)
+	return &copied
+}
+
+// Deref takes a pointer to the MiiTubeSearchParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (mtsp *MiiTubeSearchParam) Deref() types.RVType {
+	return *mtsp
+}
+
+// String returns the string representation of the MiiTubeSearchParam
+func (mtsp MiiTubeSearchParam) String() string {
+	return mtsp.FormatToString(0)
+}
+
+// FormatToString pretty-prints the MiiTubeSearchParam using the provided indentation level
+func (mtsp MiiTubeSearchParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("MiiTubeSearchParam{\n")
+	fmt.Fprintf(&b, "%sName: %s,\n", indentationValues, mtsp.Name)
+	fmt.Fprintf(&b, "%sPage: %s,\n", indentationValues, mtsp.Page)
+	fmt.Fprintf(&b, "%sCategory: %s,\n", indentationValues, mtsp.Category)
+	fmt.Fprintf(&b, "%sGender: %s,\n", indentationValues, mtsp.Gender)
+	fmt.Fprintf(&b, "%sCountry: %s,\n", indentationValues, mtsp.Country)
+	fmt.Fprintf(&b, "%sSearchType: %s,\n", indentationValues, mtsp.SearchType)
+	fmt.Fprintf(&b, "%sResultOption: %s,\n", indentationValues, mtsp.ResultOption)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewMiiTubeSearchParam returns a new MiiTubeSearchParam
+func NewMiiTubeSearchParam() MiiTubeSearchParam {
+	return MiiTubeSearchParam{
+		Name:         types.NewString(""),
+		Page:         types.NewUInt32(0),
+		Category:     types.NewUInt8(0),
+		Gender:       types.NewUInt8(0),
+		Country:      types.NewUInt8(0),
+		SearchType:   types.NewUInt8(0),
+		ResultOption: types.NewUInt8(0),
+	}
+
+}

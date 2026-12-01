@@ -1,0 +1,47 @@
+// Package protocol implements the legacy Ranking protocol
+package protocol
+
+import (
+	"fmt"
+
+	nex "github.com/PretendoNetwork/nex-go/v2"
+	"github.com/PretendoNetwork/nex-go/v2/types"
+	"github.com/ProtariumNetwork/nex-protocols-go/v2/globals"
+)
+
+func (protocol *Protocol) handleDeleteAllScore(packet nex.PacketInterface) {
+	if protocol.DeleteAllScore == nil {
+		err := nex.NewError(nex.ResultCodes.Core.NotImplemented, "Ranking::DeleteAllScore not implemented")
+
+		globals.Logger.Warning(err.Message)
+		globals.RespondError(packet, ProtocolID, err)
+
+		return
+	}
+
+	endpoint := packet.Sender().Endpoint()
+
+	request := packet.RMCMessage()
+	callID := request.CallID
+	parameters := request.Parameters
+	parametersStream := nex.NewByteStreamIn(parameters, endpoint.LibraryVersions(), endpoint.ByteStreamSettings())
+
+	var uniqueID types.UInt32
+
+	if err := uniqueID.ExtractFrom(parametersStream); err != nil {
+		_, rmcError := protocol.DeleteAllScore(fmt.Errorf("failed to read uniqueID from parameters. %s", err.Error()), packet, callID, uniqueID)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	rmcMessage, rmcError := protocol.DeleteAllScore(nil, packet, callID, uniqueID)
+	if rmcError != nil {
+		globals.RespondError(packet, ProtocolID, rmcError)
+		return
+	}
+
+	globals.Respond(packet, rmcMessage)
+}

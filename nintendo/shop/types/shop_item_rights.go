@@ -1,0 +1,133 @@
+// Package types implements all the types used by the Shop protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// ShopItemRights is a type within the Shop protocol
+type ShopItemRights struct {
+	types.Structure
+	ReferenceID types.QBuffer
+	ItemType    types.Int8
+	Attribute   types.UInt32
+}
+
+// WriteTo writes the ShopItemRights to the given writable
+func (sir ShopItemRights) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	sir.ReferenceID.WriteTo(contentWritable)
+	sir.ItemType.WriteTo(contentWritable)
+	sir.Attribute.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	sir.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the ShopItemRights from the given readable
+func (sir *ShopItemRights) ExtractFrom(readable types.Readable) error {
+	if err := sir.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ShopItemRights header. %s", err.Error())
+	}
+
+	if err := sir.ReferenceID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ShopItemRights.ReferenceID. %s", err.Error())
+	}
+
+	if err := sir.ItemType.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ShopItemRights.ItemType. %s", err.Error())
+	}
+
+	if err := sir.Attribute.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ShopItemRights.Attribute. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of ShopItemRights
+func (sir ShopItemRights) Copy() types.RVType {
+	copied := NewShopItemRights()
+
+	copied.StructureVersion = sir.StructureVersion
+	copied.ReferenceID = sir.ReferenceID.Copy().(types.QBuffer)
+	copied.ItemType = sir.ItemType.Copy().(types.Int8)
+	copied.Attribute = sir.Attribute.Copy().(types.UInt32)
+
+	return copied
+}
+
+// Equals checks if the given ShopItemRights contains the same data as the current ShopItemRights
+func (sir ShopItemRights) Equals(o types.RVType) bool {
+	if _, ok := o.(ShopItemRights); !ok {
+		return false
+	}
+
+	other := o.(ShopItemRights)
+
+	if sir.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !sir.ReferenceID.Equals(other.ReferenceID) {
+		return false
+	}
+
+	if !sir.ItemType.Equals(other.ItemType) {
+		return false
+	}
+
+	return sir.Attribute.Equals(other.Attribute)
+}
+
+// CopyRef copies the current value of the ShopItemRights
+// and returns a pointer to the new copy
+func (sir ShopItemRights) CopyRef() types.RVTypePtr {
+	copied := sir.Copy().(ShopItemRights)
+	return &copied
+}
+
+// Deref takes a pointer to the ShopItemRights
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (sir *ShopItemRights) Deref() types.RVType {
+	return *sir
+}
+
+// String returns the string representation of the ShopItemRights
+func (sir ShopItemRights) String() string {
+	return sir.FormatToString(0)
+}
+
+// FormatToString pretty-prints the ShopItemRights using the provided indentation level
+func (sir ShopItemRights) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("ShopItemRights{\n")
+	fmt.Fprintf(&b, "%sReferenceID: %s,\n", indentationValues, sir.ReferenceID)
+	fmt.Fprintf(&b, "%sItemType: %s,\n", indentationValues, sir.ItemType)
+	fmt.Fprintf(&b, "%sAttribute: %s,\n", indentationValues, sir.Attribute)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewShopItemRights returns a new ShopItemRights
+func NewShopItemRights() ShopItemRights {
+	return ShopItemRights{
+		ReferenceID: types.NewQBuffer(nil),
+		ItemType:    types.NewInt8(0),
+		Attribute:   types.NewUInt32(0),
+	}
+
+}

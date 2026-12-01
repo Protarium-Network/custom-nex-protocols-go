@@ -1,0 +1,120 @@
+// Package types implements all the types used by the ServiceItem protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// ServiceItemGetBalanceParam is a type within the ServiceItem protocol
+type ServiceItemGetBalanceParam struct {
+	types.Structure
+	Language types.String
+	TitleID  types.String
+}
+
+// WriteTo writes the ServiceItemGetBalanceParam to the given writable
+func (sigbp ServiceItemGetBalanceParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	sigbp.Language.WriteTo(contentWritable)
+	sigbp.TitleID.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	sigbp.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the ServiceItemGetBalanceParam from the given readable
+func (sigbp *ServiceItemGetBalanceParam) ExtractFrom(readable types.Readable) error {
+	if err := sigbp.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemGetBalanceParam header. %s", err.Error())
+	}
+
+	if err := sigbp.Language.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemGetBalanceParam.Language. %s", err.Error())
+	}
+
+	if err := sigbp.TitleID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemGetBalanceParam.TitleID. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of ServiceItemGetBalanceParam
+func (sigbp ServiceItemGetBalanceParam) Copy() types.RVType {
+	copied := NewServiceItemGetBalanceParam()
+
+	copied.StructureVersion = sigbp.StructureVersion
+	copied.Language = sigbp.Language.Copy().(types.String)
+	copied.TitleID = sigbp.TitleID.Copy().(types.String)
+
+	return copied
+}
+
+// Equals checks if the given ServiceItemGetBalanceParam contains the same data as the current ServiceItemGetBalanceParam
+func (sigbp ServiceItemGetBalanceParam) Equals(o types.RVType) bool {
+	if _, ok := o.(ServiceItemGetBalanceParam); !ok {
+		return false
+	}
+
+	other := o.(ServiceItemGetBalanceParam)
+
+	if sigbp.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !sigbp.Language.Equals(other.Language) {
+		return false
+	}
+
+	return sigbp.TitleID.Equals(other.TitleID)
+}
+
+// CopyRef copies the current value of the ServiceItemGetBalanceParam
+// and returns a pointer to the new copy
+func (sigbp ServiceItemGetBalanceParam) CopyRef() types.RVTypePtr {
+	copied := sigbp.Copy().(ServiceItemGetBalanceParam)
+	return &copied
+}
+
+// Deref takes a pointer to the ServiceItemGetBalanceParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (sigbp *ServiceItemGetBalanceParam) Deref() types.RVType {
+	return *sigbp
+}
+
+// String returns the string representation of the ServiceItemGetBalanceParam
+func (sigbp ServiceItemGetBalanceParam) String() string {
+	return sigbp.FormatToString(0)
+}
+
+// FormatToString pretty-prints the ServiceItemGetBalanceParam using the provided indentation level
+func (sigbp ServiceItemGetBalanceParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("ServiceItemGetBalanceParam{\n")
+	fmt.Fprintf(&b, "%sLanguage: %s,\n", indentationValues, sigbp.Language)
+	fmt.Fprintf(&b, "%sTitleID: %s,\n", indentationValues, sigbp.TitleID)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewServiceItemGetBalanceParam returns a new ServiceItemGetBalanceParam
+func NewServiceItemGetBalanceParam() ServiceItemGetBalanceParam {
+	return ServiceItemGetBalanceParam{
+		Language: types.NewString(""),
+		TitleID:  types.NewString(""),
+	}
+
+}

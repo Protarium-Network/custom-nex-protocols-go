@@ -1,0 +1,120 @@
+// Package types implements all the types used by the Ranking2 protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// Ranking2ChartInfoInput is a type within the Ranking2 protocol
+type Ranking2ChartInfoInput struct {
+	types.Structure
+	ChartIndex         types.UInt32
+	NumSeasonsToGoBack types.UInt8
+}
+
+// WriteTo writes the Ranking2ChartInfoInput to the given writable
+func (rcii Ranking2ChartInfoInput) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	rcii.ChartIndex.WriteTo(contentWritable)
+	rcii.NumSeasonsToGoBack.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	rcii.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the Ranking2ChartInfoInput from the given readable
+func (rcii *Ranking2ChartInfoInput) ExtractFrom(readable types.Readable) error {
+	if err := rcii.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract Ranking2ChartInfoInput header. %s", err.Error())
+	}
+
+	if err := rcii.ChartIndex.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract Ranking2ChartInfoInput.ChartIndex. %s", err.Error())
+	}
+
+	if err := rcii.NumSeasonsToGoBack.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract Ranking2ChartInfoInput.NumSeasonsToGoBack. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of Ranking2ChartInfoInput
+func (rcii Ranking2ChartInfoInput) Copy() types.RVType {
+	copied := NewRanking2ChartInfoInput()
+
+	copied.StructureVersion = rcii.StructureVersion
+	copied.ChartIndex = rcii.ChartIndex.Copy().(types.UInt32)
+	copied.NumSeasonsToGoBack = rcii.NumSeasonsToGoBack.Copy().(types.UInt8)
+
+	return copied
+}
+
+// Equals checks if the given Ranking2ChartInfoInput contains the same data as the current Ranking2ChartInfoInput
+func (rcii Ranking2ChartInfoInput) Equals(o types.RVType) bool {
+	if _, ok := o.(Ranking2ChartInfoInput); !ok {
+		return false
+	}
+
+	other := o.(Ranking2ChartInfoInput)
+
+	if rcii.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !rcii.ChartIndex.Equals(other.ChartIndex) {
+		return false
+	}
+
+	return rcii.NumSeasonsToGoBack.Equals(other.NumSeasonsToGoBack)
+}
+
+// CopyRef copies the current value of the Ranking2ChartInfoInput
+// and returns a pointer to the new copy
+func (rcii Ranking2ChartInfoInput) CopyRef() types.RVTypePtr {
+	copied := rcii.Copy().(Ranking2ChartInfoInput)
+	return &copied
+}
+
+// Deref takes a pointer to the Ranking2ChartInfoInput
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (rcii *Ranking2ChartInfoInput) Deref() types.RVType {
+	return *rcii
+}
+
+// String returns the string representation of the Ranking2ChartInfoInput
+func (rcii Ranking2ChartInfoInput) String() string {
+	return rcii.FormatToString(0)
+}
+
+// FormatToString pretty-prints the Ranking2ChartInfoInput using the provided indentation level
+func (rcii Ranking2ChartInfoInput) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("Ranking2ChartInfoInput{\n")
+	fmt.Fprintf(&b, "%sChartIndex: %s,\n", indentationValues, rcii.ChartIndex)
+	fmt.Fprintf(&b, "%sNumSeasonsToGoBack: %s,\n", indentationValues, rcii.NumSeasonsToGoBack)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewRanking2ChartInfoInput returns a new Ranking2ChartInfoInput
+func NewRanking2ChartInfoInput() Ranking2ChartInfoInput {
+	return Ranking2ChartInfoInput{
+		ChartIndex:         types.NewUInt32(0),
+		NumSeasonsToGoBack: types.NewUInt8(0),
+	}
+
+}

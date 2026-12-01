@@ -1,0 +1,172 @@
+// Package types implements all the types used by the MatchmakeExtension protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// SimpleSearchDateTimeAttribute is a type within the MatchmakeExtension protocol
+type SimpleSearchDateTimeAttribute struct {
+	types.Structure
+	Unknown   types.UInt32
+	Unknown2  types.UInt32
+	Unknown3  types.UInt32
+	Unknown4  types.UInt32
+	StartTime types.DateTime
+	EndTime   types.DateTime
+}
+
+// WriteTo writes the SimpleSearchDateTimeAttribute to the given writable
+func (ssdta SimpleSearchDateTimeAttribute) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	ssdta.Unknown.WriteTo(contentWritable)
+	ssdta.Unknown2.WriteTo(contentWritable)
+	ssdta.Unknown3.WriteTo(contentWritable)
+	ssdta.Unknown4.WriteTo(contentWritable)
+	ssdta.StartTime.WriteTo(contentWritable)
+	ssdta.EndTime.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	ssdta.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the SimpleSearchDateTimeAttribute from the given readable
+func (ssdta *SimpleSearchDateTimeAttribute) ExtractFrom(readable types.Readable) error {
+	if err := ssdta.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract SimpleSearchDateTimeAttribute header. %s", err.Error())
+	}
+
+	if err := ssdta.Unknown.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract SimpleSearchDateTimeAttribute.Unknown. %s", err.Error())
+	}
+
+	if err := ssdta.Unknown2.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract SimpleSearchDateTimeAttribute.Unknown2. %s", err.Error())
+	}
+
+	if err := ssdta.Unknown3.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract SimpleSearchDateTimeAttribute.Unknown3. %s", err.Error())
+	}
+
+	if err := ssdta.Unknown4.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract SimpleSearchDateTimeAttribute.Unknown4. %s", err.Error())
+	}
+
+	if err := ssdta.StartTime.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract SimpleSearchDateTimeAttribute.StartTime. %s", err.Error())
+	}
+
+	if err := ssdta.EndTime.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract SimpleSearchDateTimeAttribute.EndTime. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of SimpleSearchDateTimeAttribute
+func (ssdta SimpleSearchDateTimeAttribute) Copy() types.RVType {
+	copied := NewSimpleSearchDateTimeAttribute()
+
+	copied.StructureVersion = ssdta.StructureVersion
+	copied.Unknown = ssdta.Unknown.Copy().(types.UInt32)
+	copied.Unknown2 = ssdta.Unknown2.Copy().(types.UInt32)
+	copied.Unknown3 = ssdta.Unknown3.Copy().(types.UInt32)
+	copied.Unknown4 = ssdta.Unknown4.Copy().(types.UInt32)
+	copied.StartTime = ssdta.StartTime.Copy().(types.DateTime)
+	copied.EndTime = ssdta.EndTime.Copy().(types.DateTime)
+
+	return copied
+}
+
+// Equals checks if the given SimpleSearchDateTimeAttribute contains the same data as the current SimpleSearchDateTimeAttribute
+func (ssdta SimpleSearchDateTimeAttribute) Equals(o types.RVType) bool {
+	if _, ok := o.(SimpleSearchDateTimeAttribute); !ok {
+		return false
+	}
+
+	other := o.(SimpleSearchDateTimeAttribute)
+
+	if ssdta.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !ssdta.Unknown.Equals(other.Unknown) {
+		return false
+	}
+
+	if !ssdta.Unknown2.Equals(other.Unknown2) {
+		return false
+	}
+
+	if !ssdta.Unknown3.Equals(other.Unknown3) {
+		return false
+	}
+
+	if !ssdta.Unknown4.Equals(other.Unknown4) {
+		return false
+	}
+
+	if !ssdta.StartTime.Equals(other.StartTime) {
+		return false
+	}
+
+	return ssdta.EndTime.Equals(other.EndTime)
+}
+
+// CopyRef copies the current value of the SimpleSearchDateTimeAttribute
+// and returns a pointer to the new copy
+func (ssdta SimpleSearchDateTimeAttribute) CopyRef() types.RVTypePtr {
+	copied := ssdta.Copy().(SimpleSearchDateTimeAttribute)
+	return &copied
+}
+
+// Deref takes a pointer to the SimpleSearchDateTimeAttribute
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (ssdta *SimpleSearchDateTimeAttribute) Deref() types.RVType {
+	return *ssdta
+}
+
+// String returns the string representation of the SimpleSearchDateTimeAttribute
+func (ssdta SimpleSearchDateTimeAttribute) String() string {
+	return ssdta.FormatToString(0)
+}
+
+// FormatToString pretty-prints the SimpleSearchDateTimeAttribute using the provided indentation level
+func (ssdta SimpleSearchDateTimeAttribute) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("SimpleSearchDateTimeAttribute{\n")
+	fmt.Fprintf(&b, "%sUnknown: %s,\n", indentationValues, ssdta.Unknown)
+	fmt.Fprintf(&b, "%sUnknown2: %s,\n", indentationValues, ssdta.Unknown2)
+	fmt.Fprintf(&b, "%sUnknown3: %s,\n", indentationValues, ssdta.Unknown3)
+	fmt.Fprintf(&b, "%sUnknown4: %s,\n", indentationValues, ssdta.Unknown4)
+	fmt.Fprintf(&b, "%sStartTime: %s,\n", indentationValues, ssdta.StartTime.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sEndTime: %s,\n", indentationValues, ssdta.EndTime.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewSimpleSearchDateTimeAttribute returns a new SimpleSearchDateTimeAttribute
+func NewSimpleSearchDateTimeAttribute() SimpleSearchDateTimeAttribute {
+	return SimpleSearchDateTimeAttribute{
+		Unknown:   types.NewUInt32(0),
+		Unknown2:  types.NewUInt32(0),
+		Unknown3:  types.NewUInt32(0),
+		Unknown4:  types.NewUInt32(0),
+		StartTime: types.NewDateTime(0),
+		EndTime:   types.NewDateTime(0),
+	}
+
+}

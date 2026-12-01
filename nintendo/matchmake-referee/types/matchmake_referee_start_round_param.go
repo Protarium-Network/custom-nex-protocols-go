@@ -1,0 +1,133 @@
+// Package types implements all the types used by the MatchmakeReferee protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// MatchmakeRefereeStartRoundParam is a type within the MatchmakeReferee protocol
+type MatchmakeRefereeStartRoundParam struct {
+	types.Structure
+	PersonalDataCategory types.UInt32
+	GID                  types.UInt32
+	PIDs                 types.List[types.PID]
+}
+
+// WriteTo writes the MatchmakeRefereeStartRoundParam to the given writable
+func (mrsrp MatchmakeRefereeStartRoundParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	mrsrp.PersonalDataCategory.WriteTo(contentWritable)
+	mrsrp.GID.WriteTo(contentWritable)
+	mrsrp.PIDs.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	mrsrp.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the MatchmakeRefereeStartRoundParam from the given readable
+func (mrsrp *MatchmakeRefereeStartRoundParam) ExtractFrom(readable types.Readable) error {
+	if err := mrsrp.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MatchmakeRefereeStartRoundParam header. %s", err.Error())
+	}
+
+	if err := mrsrp.PersonalDataCategory.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MatchmakeRefereeStartRoundParam.PersonalDataCategory. %s", err.Error())
+	}
+
+	if err := mrsrp.GID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MatchmakeRefereeStartRoundParam.GID. %s", err.Error())
+	}
+
+	if err := mrsrp.PIDs.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MatchmakeRefereeStartRoundParam.PIDs. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of MatchmakeRefereeStartRoundParam
+func (mrsrp MatchmakeRefereeStartRoundParam) Copy() types.RVType {
+	copied := NewMatchmakeRefereeStartRoundParam()
+
+	copied.StructureVersion = mrsrp.StructureVersion
+	copied.PersonalDataCategory = mrsrp.PersonalDataCategory.Copy().(types.UInt32)
+	copied.GID = mrsrp.GID.Copy().(types.UInt32)
+	copied.PIDs = mrsrp.PIDs.Copy().(types.List[types.PID])
+
+	return copied
+}
+
+// Equals checks if the given MatchmakeRefereeStartRoundParam contains the same data as the current MatchmakeRefereeStartRoundParam
+func (mrsrp MatchmakeRefereeStartRoundParam) Equals(o types.RVType) bool {
+	if _, ok := o.(MatchmakeRefereeStartRoundParam); !ok {
+		return false
+	}
+
+	other := o.(MatchmakeRefereeStartRoundParam)
+
+	if mrsrp.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !mrsrp.PersonalDataCategory.Equals(other.PersonalDataCategory) {
+		return false
+	}
+
+	if !mrsrp.GID.Equals(other.GID) {
+		return false
+	}
+
+	return mrsrp.PIDs.Equals(other.PIDs)
+}
+
+// CopyRef copies the current value of the MatchmakeRefereeStartRoundParam
+// and returns a pointer to the new copy
+func (mrsrp MatchmakeRefereeStartRoundParam) CopyRef() types.RVTypePtr {
+	copied := mrsrp.Copy().(MatchmakeRefereeStartRoundParam)
+	return &copied
+}
+
+// Deref takes a pointer to the MatchmakeRefereeStartRoundParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (mrsrp *MatchmakeRefereeStartRoundParam) Deref() types.RVType {
+	return *mrsrp
+}
+
+// String returns the string representation of the MatchmakeRefereeStartRoundParam
+func (mrsrp MatchmakeRefereeStartRoundParam) String() string {
+	return mrsrp.FormatToString(0)
+}
+
+// FormatToString pretty-prints the MatchmakeRefereeStartRoundParam using the provided indentation level
+func (mrsrp MatchmakeRefereeStartRoundParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("MatchmakeRefereeStartRoundParam{\n")
+	fmt.Fprintf(&b, "%sPersonalDataCategory: %s,\n", indentationValues, mrsrp.PersonalDataCategory)
+	fmt.Fprintf(&b, "%sGID: %s,\n", indentationValues, mrsrp.GID)
+	fmt.Fprintf(&b, "%sPIDs: %s,\n", indentationValues, mrsrp.PIDs)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewMatchmakeRefereeStartRoundParam returns a new MatchmakeRefereeStartRoundParam
+func NewMatchmakeRefereeStartRoundParam() MatchmakeRefereeStartRoundParam {
+	return MatchmakeRefereeStartRoundParam{
+		PersonalDataCategory: types.NewUInt32(0),
+		GID:                  types.NewUInt32(0),
+		PIDs:                 types.NewList[types.PID](),
+	}
+
+}

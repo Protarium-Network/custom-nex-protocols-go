@@ -1,0 +1,120 @@
+// Package types implements all the types used by the MatchmakeReferee protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// MatchmakeRefereeStatsTarget is a type within the MatchmakeReferee protocol
+type MatchmakeRefereeStatsTarget struct {
+	types.Structure
+	PID      types.PID
+	Category types.UInt32
+}
+
+// WriteTo writes the MatchmakeRefereeStatsTarget to the given writable
+func (mrst MatchmakeRefereeStatsTarget) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	mrst.PID.WriteTo(contentWritable)
+	mrst.Category.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	mrst.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the MatchmakeRefereeStatsTarget from the given readable
+func (mrst *MatchmakeRefereeStatsTarget) ExtractFrom(readable types.Readable) error {
+	if err := mrst.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MatchmakeRefereeStatsTarget header. %s", err.Error())
+	}
+
+	if err := mrst.PID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MatchmakeRefereeStatsTarget.PID. %s", err.Error())
+	}
+
+	if err := mrst.Category.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MatchmakeRefereeStatsTarget.Category. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of MatchmakeRefereeStatsTarget
+func (mrst MatchmakeRefereeStatsTarget) Copy() types.RVType {
+	copied := NewMatchmakeRefereeStatsTarget()
+
+	copied.StructureVersion = mrst.StructureVersion
+	copied.PID = mrst.PID.Copy().(types.PID)
+	copied.Category = mrst.Category.Copy().(types.UInt32)
+
+	return copied
+}
+
+// Equals checks if the given MatchmakeRefereeStatsTarget contains the same data as the current MatchmakeRefereeStatsTarget
+func (mrst MatchmakeRefereeStatsTarget) Equals(o types.RVType) bool {
+	if _, ok := o.(MatchmakeRefereeStatsTarget); !ok {
+		return false
+	}
+
+	other := o.(MatchmakeRefereeStatsTarget)
+
+	if mrst.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !mrst.PID.Equals(other.PID) {
+		return false
+	}
+
+	return mrst.Category.Equals(other.Category)
+}
+
+// CopyRef copies the current value of the MatchmakeRefereeStatsTarget
+// and returns a pointer to the new copy
+func (mrst MatchmakeRefereeStatsTarget) CopyRef() types.RVTypePtr {
+	copied := mrst.Copy().(MatchmakeRefereeStatsTarget)
+	return &copied
+}
+
+// Deref takes a pointer to the MatchmakeRefereeStatsTarget
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (mrst *MatchmakeRefereeStatsTarget) Deref() types.RVType {
+	return *mrst
+}
+
+// String returns the string representation of the MatchmakeRefereeStatsTarget
+func (mrst MatchmakeRefereeStatsTarget) String() string {
+	return mrst.FormatToString(0)
+}
+
+// FormatToString pretty-prints the MatchmakeRefereeStatsTarget using the provided indentation level
+func (mrst MatchmakeRefereeStatsTarget) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("MatchmakeRefereeStatsTarget{\n")
+	fmt.Fprintf(&b, "%sPID: %s,\n", indentationValues, mrst.PID.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sCategory: %s,\n", indentationValues, mrst.Category)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewMatchmakeRefereeStatsTarget returns a new MatchmakeRefereeStatsTarget
+func NewMatchmakeRefereeStatsTarget() MatchmakeRefereeStatsTarget {
+	return MatchmakeRefereeStatsTarget{
+		PID:      types.NewPID(0),
+		Category: types.NewUInt32(0),
+	}
+
+}

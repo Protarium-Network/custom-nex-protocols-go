@@ -1,0 +1,121 @@
+// Package types implements all the types used by the ServiceItem protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// ServiceItemRightTimeInfo is a type within the ServiceItem protocol
+type ServiceItemRightTimeInfo struct {
+	types.Structure
+	ServiceItemRightInfo
+	AccountRights types.List[ServiceItemAccountRightTime]
+}
+
+// WriteTo writes the ServiceItemRightTimeInfo to the given writable
+func (sirti ServiceItemRightTimeInfo) WriteTo(writable types.Writable) {
+	sirti.ServiceItemRightInfo.WriteTo(writable)
+
+	contentWritable := writable.CopyNew()
+
+	sirti.AccountRights.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	sirti.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the ServiceItemRightTimeInfo from the given readable
+func (sirti *ServiceItemRightTimeInfo) ExtractFrom(readable types.Readable) error {
+	if err := sirti.ServiceItemRightInfo.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemRightTimeInfo.ServiceItemRightInfo. %s", err.Error())
+	}
+
+	if err := sirti.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemRightTimeInfo header. %s", err.Error())
+	}
+
+	if err := sirti.AccountRights.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemRightTimeInfo.AccountRights. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of ServiceItemRightTimeInfo
+func (sirti ServiceItemRightTimeInfo) Copy() types.RVType {
+	copied := NewServiceItemRightTimeInfo()
+
+	copied.StructureVersion = sirti.StructureVersion
+	copied.ServiceItemRightInfo = sirti.ServiceItemRightInfo.Copy().(ServiceItemRightInfo)
+	copied.AccountRights = sirti.AccountRights.Copy().(types.List[ServiceItemAccountRightTime])
+
+	return copied
+}
+
+// Equals checks if the given ServiceItemRightTimeInfo contains the same data as the current ServiceItemRightTimeInfo
+func (sirti ServiceItemRightTimeInfo) Equals(o types.RVType) bool {
+	if _, ok := o.(ServiceItemRightTimeInfo); !ok {
+		return false
+	}
+
+	other := o.(ServiceItemRightTimeInfo)
+
+	if sirti.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !sirti.ServiceItemRightInfo.Equals(other.ServiceItemRightInfo) {
+		return false
+	}
+
+	return sirti.AccountRights.Equals(other.AccountRights)
+}
+
+// CopyRef copies the current value of the ServiceItemRightTimeInfo
+// and returns a pointer to the new copy
+func (sirti ServiceItemRightTimeInfo) CopyRef() types.RVTypePtr {
+	copied := sirti.Copy().(ServiceItemRightTimeInfo)
+	return &copied
+}
+
+// Deref takes a pointer to the ServiceItemRightTimeInfo
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (sirti *ServiceItemRightTimeInfo) Deref() types.RVType {
+	return *sirti
+}
+
+// String returns the string representation of the ServiceItemRightTimeInfo
+func (sirti ServiceItemRightTimeInfo) String() string {
+	return sirti.FormatToString(0)
+}
+
+// FormatToString pretty-prints the ServiceItemRightTimeInfo using the provided indentation level
+func (sirti ServiceItemRightTimeInfo) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("ServiceItemRightTimeInfo{\n")
+	fmt.Fprintf(&b, "%sServiceItemRightInfo (parent): %s,\n", indentationValues, sirti.ServiceItemRightInfo.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sAccountRights: %s,\n", indentationValues, sirti.AccountRights)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewServiceItemRightTimeInfo returns a new ServiceItemRightTimeInfo
+func NewServiceItemRightTimeInfo() ServiceItemRightTimeInfo {
+	return ServiceItemRightTimeInfo{
+		ServiceItemRightInfo: NewServiceItemRightInfo(),
+		AccountRights:        types.NewList[ServiceItemAccountRightTime](),
+	}
+
+}

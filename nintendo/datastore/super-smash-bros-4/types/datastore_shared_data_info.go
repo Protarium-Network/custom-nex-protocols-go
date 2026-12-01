@@ -1,0 +1,211 @@
+// Package types implements all the types used by the DataStoreSuperSmashBros.4 protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// DataStoreSharedDataInfo is a type within the DataStoreSuperSmashBros.4 protocol
+type DataStoreSharedDataInfo struct {
+	types.Structure
+	DataID      types.UInt64
+	OwnerID     types.UInt32
+	DataType    types.UInt8
+	Comment     types.String
+	MetaBinary  types.QBuffer
+	Profile     types.QBuffer
+	Rating      types.Int64
+	CreatedTime types.DateTime
+	Info        DataStoreFileServerObjectInfo
+}
+
+// WriteTo writes the DataStoreSharedDataInfo to the given writable
+func (dssdi DataStoreSharedDataInfo) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	dssdi.DataID.WriteTo(contentWritable)
+	dssdi.OwnerID.WriteTo(contentWritable)
+	dssdi.DataType.WriteTo(contentWritable)
+	dssdi.Comment.WriteTo(contentWritable)
+	dssdi.MetaBinary.WriteTo(contentWritable)
+	dssdi.Profile.WriteTo(contentWritable)
+	dssdi.Rating.WriteTo(contentWritable)
+	dssdi.CreatedTime.WriteTo(contentWritable)
+	dssdi.Info.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	dssdi.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the DataStoreSharedDataInfo from the given readable
+func (dssdi *DataStoreSharedDataInfo) ExtractFrom(readable types.Readable) error {
+	if err := dssdi.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSharedDataInfo header. %s", err.Error())
+	}
+
+	if err := dssdi.DataID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSharedDataInfo.DataID. %s", err.Error())
+	}
+
+	if err := dssdi.OwnerID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSharedDataInfo.OwnerID. %s", err.Error())
+	}
+
+	if err := dssdi.DataType.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSharedDataInfo.DataType. %s", err.Error())
+	}
+
+	if err := dssdi.Comment.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSharedDataInfo.Comment. %s", err.Error())
+	}
+
+	if err := dssdi.MetaBinary.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSharedDataInfo.MetaBinary. %s", err.Error())
+	}
+
+	if err := dssdi.Profile.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSharedDataInfo.Profile. %s", err.Error())
+	}
+
+	if err := dssdi.Rating.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSharedDataInfo.Rating. %s", err.Error())
+	}
+
+	if err := dssdi.CreatedTime.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSharedDataInfo.CreatedTime. %s", err.Error())
+	}
+
+	if err := dssdi.Info.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreSharedDataInfo.Info. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of DataStoreSharedDataInfo
+func (dssdi DataStoreSharedDataInfo) Copy() types.RVType {
+	copied := NewDataStoreSharedDataInfo()
+
+	copied.StructureVersion = dssdi.StructureVersion
+	copied.DataID = dssdi.DataID.Copy().(types.UInt64)
+	copied.OwnerID = dssdi.OwnerID.Copy().(types.UInt32)
+	copied.DataType = dssdi.DataType.Copy().(types.UInt8)
+	copied.Comment = dssdi.Comment.Copy().(types.String)
+	copied.MetaBinary = dssdi.MetaBinary.Copy().(types.QBuffer)
+	copied.Profile = dssdi.Profile.Copy().(types.QBuffer)
+	copied.Rating = dssdi.Rating.Copy().(types.Int64)
+	copied.CreatedTime = dssdi.CreatedTime.Copy().(types.DateTime)
+	copied.Info = dssdi.Info.Copy().(DataStoreFileServerObjectInfo)
+
+	return copied
+}
+
+// Equals checks if the given DataStoreSharedDataInfo contains the same data as the current DataStoreSharedDataInfo
+func (dssdi DataStoreSharedDataInfo) Equals(o types.RVType) bool {
+	if _, ok := o.(DataStoreSharedDataInfo); !ok {
+		return false
+	}
+
+	other := o.(DataStoreSharedDataInfo)
+
+	if dssdi.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !dssdi.DataID.Equals(other.DataID) {
+		return false
+	}
+
+	if !dssdi.OwnerID.Equals(other.OwnerID) {
+		return false
+	}
+
+	if !dssdi.DataType.Equals(other.DataType) {
+		return false
+	}
+
+	if !dssdi.Comment.Equals(other.Comment) {
+		return false
+	}
+
+	if !dssdi.MetaBinary.Equals(other.MetaBinary) {
+		return false
+	}
+
+	if !dssdi.Profile.Equals(other.Profile) {
+		return false
+	}
+
+	if !dssdi.Rating.Equals(other.Rating) {
+		return false
+	}
+
+	if !dssdi.CreatedTime.Equals(other.CreatedTime) {
+		return false
+	}
+
+	return dssdi.Info.Equals(other.Info)
+}
+
+// CopyRef copies the current value of the DataStoreSharedDataInfo
+// and returns a pointer to the new copy
+func (dssdi DataStoreSharedDataInfo) CopyRef() types.RVTypePtr {
+	copied := dssdi.Copy().(DataStoreSharedDataInfo)
+	return &copied
+}
+
+// Deref takes a pointer to the DataStoreSharedDataInfo
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (dssdi *DataStoreSharedDataInfo) Deref() types.RVType {
+	return *dssdi
+}
+
+// String returns the string representation of the DataStoreSharedDataInfo
+func (dssdi DataStoreSharedDataInfo) String() string {
+	return dssdi.FormatToString(0)
+}
+
+// FormatToString pretty-prints the DataStoreSharedDataInfo using the provided indentation level
+func (dssdi DataStoreSharedDataInfo) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("DataStoreSharedDataInfo{\n")
+	fmt.Fprintf(&b, "%sDataID: %s,\n", indentationValues, dssdi.DataID)
+	fmt.Fprintf(&b, "%sOwnerID: %s,\n", indentationValues, dssdi.OwnerID)
+	fmt.Fprintf(&b, "%sDataType: %s,\n", indentationValues, dssdi.DataType)
+	fmt.Fprintf(&b, "%sComment: %s,\n", indentationValues, dssdi.Comment)
+	fmt.Fprintf(&b, "%sMetaBinary: %s,\n", indentationValues, dssdi.MetaBinary)
+	fmt.Fprintf(&b, "%sProfile: %s,\n", indentationValues, dssdi.Profile)
+	fmt.Fprintf(&b, "%sRating: %s,\n", indentationValues, dssdi.Rating)
+	fmt.Fprintf(&b, "%sCreatedTime: %s,\n", indentationValues, dssdi.CreatedTime.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sInfo: %s,\n", indentationValues, dssdi.Info.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewDataStoreSharedDataInfo returns a new DataStoreSharedDataInfo
+func NewDataStoreSharedDataInfo() DataStoreSharedDataInfo {
+	return DataStoreSharedDataInfo{
+		DataID:      types.NewUInt64(0),
+		OwnerID:     types.NewUInt32(0),
+		DataType:    types.NewUInt8(0),
+		Comment:     types.NewString(""),
+		MetaBinary:  types.NewQBuffer(nil),
+		Profile:     types.NewQBuffer(nil),
+		Rating:      types.NewInt64(0),
+		CreatedTime: types.NewDateTime(0),
+		Info:        NewDataStoreFileServerObjectInfo(),
+	}
+
+}

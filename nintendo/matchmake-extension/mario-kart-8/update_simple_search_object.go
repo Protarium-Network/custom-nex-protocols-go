@@ -1,0 +1,61 @@
+// Package protocol implements the MatchmakeExtensionMarioKart8 protocol
+package protocol
+
+import (
+	"fmt"
+
+	nex "github.com/PretendoNetwork/nex-go/v2"
+	"github.com/PretendoNetwork/nex-go/v2/types"
+	"github.com/ProtariumNetwork/nex-protocols-go/v2/globals"
+	matchmake_extension_mario_kart8_types "github.com/ProtariumNetwork/nex-protocols-go/v2/nintendo/matchmake-extension/mario-kart-8/types"
+)
+
+func (protocol *Protocol) handleUpdateSimpleSearchObject(packet nex.PacketInterface) {
+	if protocol.UpdateSimpleSearchObject == nil {
+		err := nex.NewError(nex.ResultCodes.Core.NotImplemented, "MatchmakeExtensionMarioKart8::UpdateSimpleSearchObject not implemented")
+
+		globals.Logger.Warning(err.Message)
+		globals.RespondError(packet, ProtocolID, err)
+
+		return
+	}
+
+	request := packet.RMCMessage()
+	callID := request.CallID
+	parameters := request.Parameters
+	endpoint := packet.Sender().Endpoint()
+	parametersStream := nex.NewByteStreamIn(parameters, endpoint.LibraryVersions(), endpoint.ByteStreamSettings())
+
+	var objectID types.UInt32
+	newObject := matchmake_extension_mario_kart8_types.NewSimpleSearchObject()
+
+	var err error
+
+	err = objectID.ExtractFrom(parametersStream)
+	if err != nil {
+		_, rmcError := protocol.UpdateSimpleSearchObject(fmt.Errorf("failed to read objectID from parameters. %s", err.Error()), packet, callID, objectID, newObject)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	err = newObject.ExtractFrom(parametersStream)
+	if err != nil {
+		_, rmcError := protocol.UpdateSimpleSearchObject(fmt.Errorf("failed to read newObject from parameters. %s", err.Error()), packet, callID, objectID, newObject)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	rmcMessage, rmcError := protocol.UpdateSimpleSearchObject(nil, packet, callID, objectID, newObject)
+	if rmcError != nil {
+		globals.RespondError(packet, ProtocolID, rmcError)
+		return
+	}
+
+	globals.Respond(packet, rmcMessage)
+}

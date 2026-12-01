@@ -1,0 +1,223 @@
+// Package types implements all the types used by the Ranking protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2"
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// RankingRankData is a type within the Ranking protocol
+type RankingRankData struct {
+	types.Structure
+	PrincipalID types.PID
+	UniqueID    types.UInt64
+	Order       types.UInt32
+	Category    types.UInt32
+	Score       types.UInt32
+	Groups      types.Buffer
+	Param       types.UInt64
+	CommonData  types.Buffer
+	UpdateTime  types.DateTime // * NEX v3.6.0
+}
+
+// WriteTo writes the RankingRankData to the given writable
+func (rrd RankingRankData) WriteTo(writable types.Writable) {
+	stream := writable.(*nex.ByteStreamOut)
+	libraryVersion := stream.LibraryVersions.Ranking
+
+	contentWritable := writable.CopyNew()
+
+	rrd.PrincipalID.WriteTo(contentWritable)
+	rrd.UniqueID.WriteTo(contentWritable)
+	rrd.Order.WriteTo(contentWritable)
+	rrd.Category.WriteTo(contentWritable)
+	rrd.Score.WriteTo(contentWritable)
+	rrd.Groups.WriteTo(contentWritable)
+	rrd.Param.WriteTo(contentWritable)
+	rrd.CommonData.WriteTo(contentWritable)
+
+	if libraryVersion.GreaterOrEqual("3.6.0") {
+		rrd.UpdateTime.WriteTo(contentWritable)
+	}
+
+	content := contentWritable.Bytes()
+
+	rrd.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the RankingRankData from the given readable
+func (rrd *RankingRankData) ExtractFrom(readable types.Readable) error {
+	stream := readable.(*nex.ByteStreamIn)
+	libraryVersion := stream.LibraryVersions.Ranking
+
+	if err := rrd.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract RankingRankData header. %s", err.Error())
+	}
+
+	if err := rrd.PrincipalID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract RankingRankData.PrincipalID. %s", err.Error())
+	}
+
+	if err := rrd.UniqueID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract RankingRankData.UniqueID. %s", err.Error())
+	}
+
+	if err := rrd.Order.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract RankingRankData.Order. %s", err.Error())
+	}
+
+	if err := rrd.Category.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract RankingRankData.Category. %s", err.Error())
+	}
+
+	if err := rrd.Score.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract RankingRankData.Score. %s", err.Error())
+	}
+
+	if err := rrd.Groups.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract RankingRankData.Groups. %s", err.Error())
+	}
+
+	if err := rrd.Param.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract RankingRankData.Param. %s", err.Error())
+	}
+
+	if err := rrd.CommonData.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract RankingRankData.CommonData. %s", err.Error())
+	}
+
+	if libraryVersion.GreaterOrEqual("3.6.0") {
+		if err := rrd.UpdateTime.ExtractFrom(readable); err != nil {
+			return fmt.Errorf("failed to extract RankingRankData.UpdateTime. %s", err.Error())
+		}
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of RankingRankData
+func (rrd RankingRankData) Copy() types.RVType {
+	copied := NewRankingRankData()
+
+	copied.StructureVersion = rrd.StructureVersion
+	copied.PrincipalID = rrd.PrincipalID.Copy().(types.PID)
+	copied.UniqueID = rrd.UniqueID.Copy().(types.UInt64)
+	copied.Order = rrd.Order.Copy().(types.UInt32)
+	copied.Category = rrd.Category.Copy().(types.UInt32)
+	copied.Score = rrd.Score.Copy().(types.UInt32)
+	copied.Groups = rrd.Groups.Copy().(types.Buffer)
+	copied.Param = rrd.Param.Copy().(types.UInt64)
+	copied.CommonData = rrd.CommonData.Copy().(types.Buffer)
+	copied.UpdateTime = rrd.UpdateTime.Copy().(types.DateTime)
+
+	return copied
+}
+
+// Equals checks if the given RankingRankData contains the same data as the current RankingRankData
+func (rrd RankingRankData) Equals(o types.RVType) bool {
+	if _, ok := o.(RankingRankData); !ok {
+		return false
+	}
+
+	other := o.(RankingRankData)
+
+	if rrd.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !rrd.PrincipalID.Equals(other.PrincipalID) {
+		return false
+	}
+
+	if !rrd.UniqueID.Equals(other.UniqueID) {
+		return false
+	}
+
+	if !rrd.Order.Equals(other.Order) {
+		return false
+	}
+
+	if !rrd.Category.Equals(other.Category) {
+		return false
+	}
+
+	if !rrd.Score.Equals(other.Score) {
+		return false
+	}
+
+	if !rrd.Groups.Equals(other.Groups) {
+		return false
+	}
+
+	if !rrd.Param.Equals(other.Param) {
+		return false
+	}
+
+	if !rrd.CommonData.Equals(other.CommonData) {
+		return false
+	}
+
+	return rrd.UpdateTime.Equals(other.UpdateTime)
+}
+
+// CopyRef copies the current value of the RankingRankData
+// and returns a pointer to the new copy
+func (rrd RankingRankData) CopyRef() types.RVTypePtr {
+	copied := rrd.Copy().(RankingRankData)
+	return &copied
+}
+
+// Deref takes a pointer to the RankingRankData
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (rrd *RankingRankData) Deref() types.RVType {
+	return *rrd
+}
+
+// String returns the string representation of the RankingRankData
+func (rrd RankingRankData) String() string {
+	return rrd.FormatToString(0)
+}
+
+// FormatToString pretty-prints the RankingRankData using the provided indentation level
+func (rrd RankingRankData) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("RankingRankData{\n")
+	fmt.Fprintf(&b, "%sPrincipalID: %s,\n", indentationValues, rrd.PrincipalID.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sUniqueID: %s,\n", indentationValues, rrd.UniqueID)
+	fmt.Fprintf(&b, "%sOrder: %s,\n", indentationValues, rrd.Order)
+	fmt.Fprintf(&b, "%sCategory: %s,\n", indentationValues, rrd.Category)
+	fmt.Fprintf(&b, "%sScore: %s,\n", indentationValues, rrd.Score)
+	fmt.Fprintf(&b, "%sGroups: %s,\n", indentationValues, rrd.Groups)
+	fmt.Fprintf(&b, "%sParam: %s,\n", indentationValues, rrd.Param)
+	fmt.Fprintf(&b, "%sCommonData: %s,\n", indentationValues, rrd.CommonData)
+	fmt.Fprintf(&b, "%sUpdateTime: %s,\n", indentationValues, rrd.UpdateTime.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewRankingRankData returns a new RankingRankData
+func NewRankingRankData() RankingRankData {
+	return RankingRankData{
+		PrincipalID: types.NewPID(0),
+		UniqueID:    types.NewUInt64(0),
+		Order:       types.NewUInt32(0),
+		Category:    types.NewUInt32(0),
+		Score:       types.NewUInt32(0),
+		Groups:      types.NewBuffer(nil),
+		Param:       types.NewUInt64(0),
+		CommonData:  types.NewBuffer(nil),
+		UpdateTime:  types.NewDateTime(0),
+	}
+
+}

@@ -1,0 +1,120 @@
+// Package types implements all the types used by the ServiceItem protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// ServiceItemLimitation is a type within the ServiceItem protocol
+type ServiceItemLimitation struct {
+	types.Structure
+	LimitationType  types.UInt32
+	LimitationValue types.UInt32
+}
+
+// WriteTo writes the ServiceItemLimitation to the given writable
+func (sil ServiceItemLimitation) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	sil.LimitationType.WriteTo(contentWritable)
+	sil.LimitationValue.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	sil.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the ServiceItemLimitation from the given readable
+func (sil *ServiceItemLimitation) ExtractFrom(readable types.Readable) error {
+	if err := sil.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemLimitation header. %s", err.Error())
+	}
+
+	if err := sil.LimitationType.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemLimitation.LimitationType. %s", err.Error())
+	}
+
+	if err := sil.LimitationValue.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemLimitation.LimitationValue. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of ServiceItemLimitation
+func (sil ServiceItemLimitation) Copy() types.RVType {
+	copied := NewServiceItemLimitation()
+
+	copied.StructureVersion = sil.StructureVersion
+	copied.LimitationType = sil.LimitationType.Copy().(types.UInt32)
+	copied.LimitationValue = sil.LimitationValue.Copy().(types.UInt32)
+
+	return copied
+}
+
+// Equals checks if the given ServiceItemLimitation contains the same data as the current ServiceItemLimitation
+func (sil ServiceItemLimitation) Equals(o types.RVType) bool {
+	if _, ok := o.(ServiceItemLimitation); !ok {
+		return false
+	}
+
+	other := o.(ServiceItemLimitation)
+
+	if sil.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !sil.LimitationType.Equals(other.LimitationType) {
+		return false
+	}
+
+	return sil.LimitationValue.Equals(other.LimitationValue)
+}
+
+// CopyRef copies the current value of the ServiceItemLimitation
+// and returns a pointer to the new copy
+func (sil ServiceItemLimitation) CopyRef() types.RVTypePtr {
+	copied := sil.Copy().(ServiceItemLimitation)
+	return &copied
+}
+
+// Deref takes a pointer to the ServiceItemLimitation
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (sil *ServiceItemLimitation) Deref() types.RVType {
+	return *sil
+}
+
+// String returns the string representation of the ServiceItemLimitation
+func (sil ServiceItemLimitation) String() string {
+	return sil.FormatToString(0)
+}
+
+// FormatToString pretty-prints the ServiceItemLimitation using the provided indentation level
+func (sil ServiceItemLimitation) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("ServiceItemLimitation{\n")
+	fmt.Fprintf(&b, "%sLimitationType: %s,\n", indentationValues, sil.LimitationType)
+	fmt.Fprintf(&b, "%sLimitationValue: %s,\n", indentationValues, sil.LimitationValue)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewServiceItemLimitation returns a new ServiceItemLimitation
+func NewServiceItemLimitation() ServiceItemLimitation {
+	return ServiceItemLimitation{
+		LimitationType:  types.NewUInt32(0),
+		LimitationValue: types.NewUInt32(0),
+	}
+
+}

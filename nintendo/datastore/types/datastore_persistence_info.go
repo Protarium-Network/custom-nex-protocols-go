@@ -1,0 +1,133 @@
+// Package types implements all the types used by the DataStore protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// DataStorePersistenceInfo is a type within the DataStore protocol
+type DataStorePersistenceInfo struct {
+	types.Structure
+	OwnerID           types.PID
+	PersistenceSlotID types.UInt16
+	DataID            types.UInt64
+}
+
+// WriteTo writes the DataStorePersistenceInfo to the given writable
+func (dspi DataStorePersistenceInfo) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	dspi.OwnerID.WriteTo(contentWritable)
+	dspi.PersistenceSlotID.WriteTo(contentWritable)
+	dspi.DataID.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	dspi.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the DataStorePersistenceInfo from the given readable
+func (dspi *DataStorePersistenceInfo) ExtractFrom(readable types.Readable) error {
+	if err := dspi.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStorePersistenceInfo header. %s", err.Error())
+	}
+
+	if err := dspi.OwnerID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStorePersistenceInfo.OwnerID. %s", err.Error())
+	}
+
+	if err := dspi.PersistenceSlotID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStorePersistenceInfo.PersistenceSlotID. %s", err.Error())
+	}
+
+	if err := dspi.DataID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStorePersistenceInfo.DataID. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of DataStorePersistenceInfo
+func (dspi DataStorePersistenceInfo) Copy() types.RVType {
+	copied := NewDataStorePersistenceInfo()
+
+	copied.StructureVersion = dspi.StructureVersion
+	copied.OwnerID = dspi.OwnerID.Copy().(types.PID)
+	copied.PersistenceSlotID = dspi.PersistenceSlotID.Copy().(types.UInt16)
+	copied.DataID = dspi.DataID.Copy().(types.UInt64)
+
+	return copied
+}
+
+// Equals checks if the given DataStorePersistenceInfo contains the same data as the current DataStorePersistenceInfo
+func (dspi DataStorePersistenceInfo) Equals(o types.RVType) bool {
+	if _, ok := o.(DataStorePersistenceInfo); !ok {
+		return false
+	}
+
+	other := o.(DataStorePersistenceInfo)
+
+	if dspi.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !dspi.OwnerID.Equals(other.OwnerID) {
+		return false
+	}
+
+	if !dspi.PersistenceSlotID.Equals(other.PersistenceSlotID) {
+		return false
+	}
+
+	return dspi.DataID.Equals(other.DataID)
+}
+
+// CopyRef copies the current value of the DataStorePersistenceInfo
+// and returns a pointer to the new copy
+func (dspi DataStorePersistenceInfo) CopyRef() types.RVTypePtr {
+	copied := dspi.Copy().(DataStorePersistenceInfo)
+	return &copied
+}
+
+// Deref takes a pointer to the DataStorePersistenceInfo
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (dspi *DataStorePersistenceInfo) Deref() types.RVType {
+	return *dspi
+}
+
+// String returns the string representation of the DataStorePersistenceInfo
+func (dspi DataStorePersistenceInfo) String() string {
+	return dspi.FormatToString(0)
+}
+
+// FormatToString pretty-prints the DataStorePersistenceInfo using the provided indentation level
+func (dspi DataStorePersistenceInfo) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("DataStorePersistenceInfo{\n")
+	fmt.Fprintf(&b, "%sOwnerID: %s,\n", indentationValues, dspi.OwnerID.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sPersistenceSlotID: %s,\n", indentationValues, dspi.PersistenceSlotID)
+	fmt.Fprintf(&b, "%sDataID: %s,\n", indentationValues, dspi.DataID)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewDataStorePersistenceInfo returns a new DataStorePersistenceInfo
+func NewDataStorePersistenceInfo() DataStorePersistenceInfo {
+	return DataStorePersistenceInfo{
+		OwnerID:           types.NewPID(0),
+		PersistenceSlotID: types.NewUInt16(0),
+		DataID:            types.NewUInt64(0),
+	}
+
+}

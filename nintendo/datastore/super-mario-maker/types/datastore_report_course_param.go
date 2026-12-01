@@ -1,0 +1,146 @@
+// Package types implements all the types used by the DataStore protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// DataStoreReportCourseParam is a type within the DataStore protocol
+type DataStoreReportCourseParam struct {
+	types.Structure
+	DataID         types.UInt64
+	MiiName        types.String
+	ReportCategory types.UInt8
+	ReportReason   types.String
+}
+
+// WriteTo writes the DataStoreReportCourseParam to the given writable
+func (dsrcp DataStoreReportCourseParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	dsrcp.DataID.WriteTo(contentWritable)
+	dsrcp.MiiName.WriteTo(contentWritable)
+	dsrcp.ReportCategory.WriteTo(contentWritable)
+	dsrcp.ReportReason.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	dsrcp.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the DataStoreReportCourseParam from the given readable
+func (dsrcp *DataStoreReportCourseParam) ExtractFrom(readable types.Readable) error {
+	if err := dsrcp.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReportCourseParam header. %s", err.Error())
+	}
+
+	if err := dsrcp.DataID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReportCourseParam.DataID. %s", err.Error())
+	}
+
+	if err := dsrcp.MiiName.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReportCourseParam.MiiName. %s", err.Error())
+	}
+
+	if err := dsrcp.ReportCategory.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReportCourseParam.ReportCategory. %s", err.Error())
+	}
+
+	if err := dsrcp.ReportReason.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReportCourseParam.ReportReason. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of DataStoreReportCourseParam
+func (dsrcp DataStoreReportCourseParam) Copy() types.RVType {
+	copied := NewDataStoreReportCourseParam()
+
+	copied.StructureVersion = dsrcp.StructureVersion
+	copied.DataID = dsrcp.DataID.Copy().(types.UInt64)
+	copied.MiiName = dsrcp.MiiName.Copy().(types.String)
+	copied.ReportCategory = dsrcp.ReportCategory.Copy().(types.UInt8)
+	copied.ReportReason = dsrcp.ReportReason.Copy().(types.String)
+
+	return copied
+}
+
+// Equals checks if the given DataStoreReportCourseParam contains the same data as the current DataStoreReportCourseParam
+func (dsrcp DataStoreReportCourseParam) Equals(o types.RVType) bool {
+	if _, ok := o.(DataStoreReportCourseParam); !ok {
+		return false
+	}
+
+	other := o.(DataStoreReportCourseParam)
+
+	if dsrcp.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !dsrcp.DataID.Equals(other.DataID) {
+		return false
+	}
+
+	if !dsrcp.MiiName.Equals(other.MiiName) {
+		return false
+	}
+
+	if !dsrcp.ReportCategory.Equals(other.ReportCategory) {
+		return false
+	}
+
+	return dsrcp.ReportReason.Equals(other.ReportReason)
+}
+
+// CopyRef copies the current value of the DataStoreReportCourseParam
+// and returns a pointer to the new copy
+func (dsrcp DataStoreReportCourseParam) CopyRef() types.RVTypePtr {
+	copied := dsrcp.Copy().(DataStoreReportCourseParam)
+	return &copied
+}
+
+// Deref takes a pointer to the DataStoreReportCourseParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (dsrcp *DataStoreReportCourseParam) Deref() types.RVType {
+	return *dsrcp
+}
+
+// String returns the string representation of the DataStoreReportCourseParam
+func (dsrcp DataStoreReportCourseParam) String() string {
+	return dsrcp.FormatToString(0)
+}
+
+// FormatToString pretty-prints the DataStoreReportCourseParam using the provided indentation level
+func (dsrcp DataStoreReportCourseParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("DataStoreReportCourseParam{\n")
+	fmt.Fprintf(&b, "%sDataID: %s,\n", indentationValues, dsrcp.DataID)
+	fmt.Fprintf(&b, "%sMiiName: %s,\n", indentationValues, dsrcp.MiiName)
+	fmt.Fprintf(&b, "%sReportCategory: %s,\n", indentationValues, dsrcp.ReportCategory)
+	fmt.Fprintf(&b, "%sReportReason: %s,\n", indentationValues, dsrcp.ReportReason)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewDataStoreReportCourseParam returns a new DataStoreReportCourseParam
+func NewDataStoreReportCourseParam() DataStoreReportCourseParam {
+	return DataStoreReportCourseParam{
+		DataID:         types.NewUInt64(0),
+		MiiName:        types.NewString(""),
+		ReportCategory: types.NewUInt8(0),
+		ReportReason:   types.NewString(""),
+	}
+
+}

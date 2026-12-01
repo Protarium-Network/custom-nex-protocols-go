@@ -1,0 +1,146 @@
+// Package types implements all the types used by the DataStore protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// DataStoreGetMetaByOwnerIDParam is a type within the DataStore protocol
+type DataStoreGetMetaByOwnerIDParam struct {
+	types.Structure
+	OwnerIDs     types.List[types.UInt32]
+	DataTypes    types.List[types.UInt16]
+	ResultOption types.UInt8
+	ResultRange  types.ResultRange
+}
+
+// WriteTo writes the DataStoreGetMetaByOwnerIDParam to the given writable
+func (dsgmboidp DataStoreGetMetaByOwnerIDParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	dsgmboidp.OwnerIDs.WriteTo(contentWritable)
+	dsgmboidp.DataTypes.WriteTo(contentWritable)
+	dsgmboidp.ResultOption.WriteTo(contentWritable)
+	dsgmboidp.ResultRange.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	dsgmboidp.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the DataStoreGetMetaByOwnerIDParam from the given readable
+func (dsgmboidp *DataStoreGetMetaByOwnerIDParam) ExtractFrom(readable types.Readable) error {
+	if err := dsgmboidp.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreGetMetaByOwnerIDParam header. %s", err.Error())
+	}
+
+	if err := dsgmboidp.OwnerIDs.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreGetMetaByOwnerIDParam.OwnerIDs. %s", err.Error())
+	}
+
+	if err := dsgmboidp.DataTypes.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreGetMetaByOwnerIDParam.DataTypes. %s", err.Error())
+	}
+
+	if err := dsgmboidp.ResultOption.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreGetMetaByOwnerIDParam.ResultOption. %s", err.Error())
+	}
+
+	if err := dsgmboidp.ResultRange.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreGetMetaByOwnerIDParam.ResultRange. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of DataStoreGetMetaByOwnerIDParam
+func (dsgmboidp DataStoreGetMetaByOwnerIDParam) Copy() types.RVType {
+	copied := NewDataStoreGetMetaByOwnerIDParam()
+
+	copied.StructureVersion = dsgmboidp.StructureVersion
+	copied.OwnerIDs = dsgmboidp.OwnerIDs.Copy().(types.List[types.UInt32])
+	copied.DataTypes = dsgmboidp.DataTypes.Copy().(types.List[types.UInt16])
+	copied.ResultOption = dsgmboidp.ResultOption.Copy().(types.UInt8)
+	copied.ResultRange = dsgmboidp.ResultRange.Copy().(types.ResultRange)
+
+	return copied
+}
+
+// Equals checks if the given DataStoreGetMetaByOwnerIDParam contains the same data as the current DataStoreGetMetaByOwnerIDParam
+func (dsgmboidp DataStoreGetMetaByOwnerIDParam) Equals(o types.RVType) bool {
+	if _, ok := o.(DataStoreGetMetaByOwnerIDParam); !ok {
+		return false
+	}
+
+	other := o.(DataStoreGetMetaByOwnerIDParam)
+
+	if dsgmboidp.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !dsgmboidp.OwnerIDs.Equals(other.OwnerIDs) {
+		return false
+	}
+
+	if !dsgmboidp.DataTypes.Equals(other.DataTypes) {
+		return false
+	}
+
+	if !dsgmboidp.ResultOption.Equals(other.ResultOption) {
+		return false
+	}
+
+	return dsgmboidp.ResultRange.Equals(other.ResultRange)
+}
+
+// CopyRef copies the current value of the DataStoreGetMetaByOwnerIDParam
+// and returns a pointer to the new copy
+func (dsgmboidp DataStoreGetMetaByOwnerIDParam) CopyRef() types.RVTypePtr {
+	copied := dsgmboidp.Copy().(DataStoreGetMetaByOwnerIDParam)
+	return &copied
+}
+
+// Deref takes a pointer to the DataStoreGetMetaByOwnerIDParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (dsgmboidp *DataStoreGetMetaByOwnerIDParam) Deref() types.RVType {
+	return *dsgmboidp
+}
+
+// String returns the string representation of the DataStoreGetMetaByOwnerIDParam
+func (dsgmboidp DataStoreGetMetaByOwnerIDParam) String() string {
+	return dsgmboidp.FormatToString(0)
+}
+
+// FormatToString pretty-prints the DataStoreGetMetaByOwnerIDParam using the provided indentation level
+func (dsgmboidp DataStoreGetMetaByOwnerIDParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("DataStoreGetMetaByOwnerIDParam{\n")
+	fmt.Fprintf(&b, "%sOwnerIDs: %s,\n", indentationValues, dsgmboidp.OwnerIDs)
+	fmt.Fprintf(&b, "%sDataTypes: %s,\n", indentationValues, dsgmboidp.DataTypes)
+	fmt.Fprintf(&b, "%sResultOption: %s,\n", indentationValues, dsgmboidp.ResultOption)
+	fmt.Fprintf(&b, "%sResultRange: %s,\n", indentationValues, dsgmboidp.ResultRange.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewDataStoreGetMetaByOwnerIDParam returns a new DataStoreGetMetaByOwnerIDParam
+func NewDataStoreGetMetaByOwnerIDParam() DataStoreGetMetaByOwnerIDParam {
+	return DataStoreGetMetaByOwnerIDParam{
+		OwnerIDs:     types.NewList[types.UInt32](),
+		DataTypes:    types.NewList[types.UInt16](),
+		ResultOption: types.NewUInt8(0),
+		ResultRange:  types.NewResultRange(),
+	}
+
+}

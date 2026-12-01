@@ -1,0 +1,120 @@
+// Package types implements all the types used by the DataStore protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// DataStoreGetCourseRecordParam is a type within the DataStore protocol
+type DataStoreGetCourseRecordParam struct {
+	types.Structure
+	DataID types.UInt64
+	Slot   types.UInt8
+}
+
+// WriteTo writes the DataStoreGetCourseRecordParam to the given writable
+func (dsgcrp DataStoreGetCourseRecordParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	dsgcrp.DataID.WriteTo(contentWritable)
+	dsgcrp.Slot.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	dsgcrp.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the DataStoreGetCourseRecordParam from the given readable
+func (dsgcrp *DataStoreGetCourseRecordParam) ExtractFrom(readable types.Readable) error {
+	if err := dsgcrp.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreGetCourseRecordParam header. %s", err.Error())
+	}
+
+	if err := dsgcrp.DataID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreGetCourseRecordParam.DataID. %s", err.Error())
+	}
+
+	if err := dsgcrp.Slot.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreGetCourseRecordParam.Slot. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of DataStoreGetCourseRecordParam
+func (dsgcrp DataStoreGetCourseRecordParam) Copy() types.RVType {
+	copied := NewDataStoreGetCourseRecordParam()
+
+	copied.StructureVersion = dsgcrp.StructureVersion
+	copied.DataID = dsgcrp.DataID.Copy().(types.UInt64)
+	copied.Slot = dsgcrp.Slot.Copy().(types.UInt8)
+
+	return copied
+}
+
+// Equals checks if the given DataStoreGetCourseRecordParam contains the same data as the current DataStoreGetCourseRecordParam
+func (dsgcrp DataStoreGetCourseRecordParam) Equals(o types.RVType) bool {
+	if _, ok := o.(DataStoreGetCourseRecordParam); !ok {
+		return false
+	}
+
+	other := o.(DataStoreGetCourseRecordParam)
+
+	if dsgcrp.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !dsgcrp.DataID.Equals(other.DataID) {
+		return false
+	}
+
+	return dsgcrp.Slot.Equals(other.Slot)
+}
+
+// CopyRef copies the current value of the DataStoreGetCourseRecordParam
+// and returns a pointer to the new copy
+func (dsgcrp DataStoreGetCourseRecordParam) CopyRef() types.RVTypePtr {
+	copied := dsgcrp.Copy().(DataStoreGetCourseRecordParam)
+	return &copied
+}
+
+// Deref takes a pointer to the DataStoreGetCourseRecordParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (dsgcrp *DataStoreGetCourseRecordParam) Deref() types.RVType {
+	return *dsgcrp
+}
+
+// String returns the string representation of the DataStoreGetCourseRecordParam
+func (dsgcrp DataStoreGetCourseRecordParam) String() string {
+	return dsgcrp.FormatToString(0)
+}
+
+// FormatToString pretty-prints the DataStoreGetCourseRecordParam using the provided indentation level
+func (dsgcrp DataStoreGetCourseRecordParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("DataStoreGetCourseRecordParam{\n")
+	fmt.Fprintf(&b, "%sDataID: %s,\n", indentationValues, dsgcrp.DataID)
+	fmt.Fprintf(&b, "%sSlot: %s,\n", indentationValues, dsgcrp.Slot)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewDataStoreGetCourseRecordParam returns a new DataStoreGetCourseRecordParam
+func NewDataStoreGetCourseRecordParam() DataStoreGetCourseRecordParam {
+	return DataStoreGetCourseRecordParam{
+		DataID: types.NewUInt64(0),
+		Slot:   types.NewUInt8(0),
+	}
+
+}

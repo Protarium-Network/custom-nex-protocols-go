@@ -1,0 +1,107 @@
+// Package types implements all the types used by the DataStore protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// GlobalTradeStationDownloadMyPokemonParam is a type within the DataStore protocol
+type GlobalTradeStationDownloadMyPokemonParam struct {
+	types.Structure
+	PrepareUploadKey GlobalTradeStationRecordKey
+}
+
+// WriteTo writes the GlobalTradeStationDownloadMyPokemonParam to the given writable
+func (gtsdmpp GlobalTradeStationDownloadMyPokemonParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	gtsdmpp.PrepareUploadKey.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	gtsdmpp.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the GlobalTradeStationDownloadMyPokemonParam from the given readable
+func (gtsdmpp *GlobalTradeStationDownloadMyPokemonParam) ExtractFrom(readable types.Readable) error {
+	if err := gtsdmpp.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationDownloadMyPokemonParam header. %s", err.Error())
+	}
+
+	if err := gtsdmpp.PrepareUploadKey.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract GlobalTradeStationDownloadMyPokemonParam.PrepareUploadKey. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of GlobalTradeStationDownloadMyPokemonParam
+func (gtsdmpp GlobalTradeStationDownloadMyPokemonParam) Copy() types.RVType {
+	copied := NewGlobalTradeStationDownloadMyPokemonParam()
+
+	copied.StructureVersion = gtsdmpp.StructureVersion
+	copied.PrepareUploadKey = gtsdmpp.PrepareUploadKey.Copy().(GlobalTradeStationRecordKey)
+
+	return copied
+}
+
+// Equals checks if the given GlobalTradeStationDownloadMyPokemonParam contains the same data as the current GlobalTradeStationDownloadMyPokemonParam
+func (gtsdmpp GlobalTradeStationDownloadMyPokemonParam) Equals(o types.RVType) bool {
+	if _, ok := o.(GlobalTradeStationDownloadMyPokemonParam); !ok {
+		return false
+	}
+
+	other := o.(GlobalTradeStationDownloadMyPokemonParam)
+
+	if gtsdmpp.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	return gtsdmpp.PrepareUploadKey.Equals(other.PrepareUploadKey)
+}
+
+// CopyRef copies the current value of the GlobalTradeStationDownloadMyPokemonParam
+// and returns a pointer to the new copy
+func (gtsdmpp GlobalTradeStationDownloadMyPokemonParam) CopyRef() types.RVTypePtr {
+	copied := gtsdmpp.Copy().(GlobalTradeStationDownloadMyPokemonParam)
+	return &copied
+}
+
+// Deref takes a pointer to the GlobalTradeStationDownloadMyPokemonParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (gtsdmpp *GlobalTradeStationDownloadMyPokemonParam) Deref() types.RVType {
+	return *gtsdmpp
+}
+
+// String returns the string representation of the GlobalTradeStationDownloadMyPokemonParam
+func (gtsdmpp GlobalTradeStationDownloadMyPokemonParam) String() string {
+	return gtsdmpp.FormatToString(0)
+}
+
+// FormatToString pretty-prints the GlobalTradeStationDownloadMyPokemonParam using the provided indentation level
+func (gtsdmpp GlobalTradeStationDownloadMyPokemonParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("GlobalTradeStationDownloadMyPokemonParam{\n")
+	fmt.Fprintf(&b, "%sPrepareUploadKey: %s,\n", indentationValues, gtsdmpp.PrepareUploadKey.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewGlobalTradeStationDownloadMyPokemonParam returns a new GlobalTradeStationDownloadMyPokemonParam
+func NewGlobalTradeStationDownloadMyPokemonParam() GlobalTradeStationDownloadMyPokemonParam {
+	return GlobalTradeStationDownloadMyPokemonParam{
+		PrepareUploadKey: NewGlobalTradeStationRecordKey(),
+	}
+
+}

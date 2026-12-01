@@ -1,0 +1,172 @@
+// Package types implements all the types used by the Ranking2 protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// Ranking2RankData is a type within the Ranking2 protocol
+type Ranking2RankData struct {
+	types.Structure
+	Misc        types.UInt64
+	NexUniqueID types.UInt64
+	PrincipalID types.PID
+	Rank        types.UInt32
+	Score       types.UInt32
+	CommonData  Ranking2CommonData
+}
+
+// WriteTo writes the Ranking2RankData to the given writable
+func (rrd Ranking2RankData) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	rrd.Misc.WriteTo(contentWritable)
+	rrd.NexUniqueID.WriteTo(contentWritable)
+	rrd.PrincipalID.WriteTo(contentWritable)
+	rrd.Rank.WriteTo(contentWritable)
+	rrd.Score.WriteTo(contentWritable)
+	rrd.CommonData.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	rrd.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the Ranking2RankData from the given readable
+func (rrd *Ranking2RankData) ExtractFrom(readable types.Readable) error {
+	if err := rrd.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract Ranking2RankData header. %s", err.Error())
+	}
+
+	if err := rrd.Misc.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract Ranking2RankData.Misc. %s", err.Error())
+	}
+
+	if err := rrd.NexUniqueID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract Ranking2RankData.NexUniqueID. %s", err.Error())
+	}
+
+	if err := rrd.PrincipalID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract Ranking2RankData.PrincipalID. %s", err.Error())
+	}
+
+	if err := rrd.Rank.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract Ranking2RankData.Rank. %s", err.Error())
+	}
+
+	if err := rrd.Score.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract Ranking2RankData.Score. %s", err.Error())
+	}
+
+	if err := rrd.CommonData.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract Ranking2RankData.CommonData. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of Ranking2RankData
+func (rrd Ranking2RankData) Copy() types.RVType {
+	copied := NewRanking2RankData()
+
+	copied.StructureVersion = rrd.StructureVersion
+	copied.Misc = rrd.Misc.Copy().(types.UInt64)
+	copied.NexUniqueID = rrd.NexUniqueID.Copy().(types.UInt64)
+	copied.PrincipalID = rrd.PrincipalID.Copy().(types.PID)
+	copied.Rank = rrd.Rank.Copy().(types.UInt32)
+	copied.Score = rrd.Score.Copy().(types.UInt32)
+	copied.CommonData = rrd.CommonData.Copy().(Ranking2CommonData)
+
+	return copied
+}
+
+// Equals checks if the given Ranking2RankData contains the same data as the current Ranking2RankData
+func (rrd Ranking2RankData) Equals(o types.RVType) bool {
+	if _, ok := o.(Ranking2RankData); !ok {
+		return false
+	}
+
+	other := o.(Ranking2RankData)
+
+	if rrd.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !rrd.Misc.Equals(other.Misc) {
+		return false
+	}
+
+	if !rrd.NexUniqueID.Equals(other.NexUniqueID) {
+		return false
+	}
+
+	if !rrd.PrincipalID.Equals(other.PrincipalID) {
+		return false
+	}
+
+	if !rrd.Rank.Equals(other.Rank) {
+		return false
+	}
+
+	if !rrd.Score.Equals(other.Score) {
+		return false
+	}
+
+	return rrd.CommonData.Equals(other.CommonData)
+}
+
+// CopyRef copies the current value of the Ranking2RankData
+// and returns a pointer to the new copy
+func (rrd Ranking2RankData) CopyRef() types.RVTypePtr {
+	copied := rrd.Copy().(Ranking2RankData)
+	return &copied
+}
+
+// Deref takes a pointer to the Ranking2RankData
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (rrd *Ranking2RankData) Deref() types.RVType {
+	return *rrd
+}
+
+// String returns the string representation of the Ranking2RankData
+func (rrd Ranking2RankData) String() string {
+	return rrd.FormatToString(0)
+}
+
+// FormatToString pretty-prints the Ranking2RankData using the provided indentation level
+func (rrd Ranking2RankData) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("Ranking2RankData{\n")
+	fmt.Fprintf(&b, "%sMisc: %s,\n", indentationValues, rrd.Misc)
+	fmt.Fprintf(&b, "%sNexUniqueID: %s,\n", indentationValues, rrd.NexUniqueID)
+	fmt.Fprintf(&b, "%sPrincipalID: %s,\n", indentationValues, rrd.PrincipalID.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sRank: %s,\n", indentationValues, rrd.Rank)
+	fmt.Fprintf(&b, "%sScore: %s,\n", indentationValues, rrd.Score)
+	fmt.Fprintf(&b, "%sCommonData: %s,\n", indentationValues, rrd.CommonData.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewRanking2RankData returns a new Ranking2RankData
+func NewRanking2RankData() Ranking2RankData {
+	return Ranking2RankData{
+		Misc:        types.NewUInt64(0),
+		NexUniqueID: types.NewUInt64(0),
+		PrincipalID: types.NewPID(0),
+		Rank:        types.NewUInt32(0),
+		Score:       types.NewUInt32(0),
+		CommonData:  NewRanking2CommonData(),
+	}
+
+}

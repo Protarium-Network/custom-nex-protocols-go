@@ -1,0 +1,146 @@
+// Package types implements all the types used by the DataStore protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// DataStoreReqGetAdditionalMeta is a type within the DataStore protocol
+type DataStoreReqGetAdditionalMeta struct {
+	types.Structure
+	OwnerID    types.PID
+	DataType   types.UInt16
+	Version    types.UInt16
+	MetaBinary types.QBuffer
+}
+
+// WriteTo writes the DataStoreReqGetAdditionalMeta to the given writable
+func (dsrgam DataStoreReqGetAdditionalMeta) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	dsrgam.OwnerID.WriteTo(contentWritable)
+	dsrgam.DataType.WriteTo(contentWritable)
+	dsrgam.Version.WriteTo(contentWritable)
+	dsrgam.MetaBinary.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	dsrgam.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the DataStoreReqGetAdditionalMeta from the given readable
+func (dsrgam *DataStoreReqGetAdditionalMeta) ExtractFrom(readable types.Readable) error {
+	if err := dsrgam.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqGetAdditionalMeta header. %s", err.Error())
+	}
+
+	if err := dsrgam.OwnerID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqGetAdditionalMeta.OwnerID. %s", err.Error())
+	}
+
+	if err := dsrgam.DataType.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqGetAdditionalMeta.DataType. %s", err.Error())
+	}
+
+	if err := dsrgam.Version.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqGetAdditionalMeta.Version. %s", err.Error())
+	}
+
+	if err := dsrgam.MetaBinary.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreReqGetAdditionalMeta.MetaBinary. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of DataStoreReqGetAdditionalMeta
+func (dsrgam DataStoreReqGetAdditionalMeta) Copy() types.RVType {
+	copied := NewDataStoreReqGetAdditionalMeta()
+
+	copied.StructureVersion = dsrgam.StructureVersion
+	copied.OwnerID = dsrgam.OwnerID.Copy().(types.PID)
+	copied.DataType = dsrgam.DataType.Copy().(types.UInt16)
+	copied.Version = dsrgam.Version.Copy().(types.UInt16)
+	copied.MetaBinary = dsrgam.MetaBinary.Copy().(types.QBuffer)
+
+	return copied
+}
+
+// Equals checks if the given DataStoreReqGetAdditionalMeta contains the same data as the current DataStoreReqGetAdditionalMeta
+func (dsrgam DataStoreReqGetAdditionalMeta) Equals(o types.RVType) bool {
+	if _, ok := o.(DataStoreReqGetAdditionalMeta); !ok {
+		return false
+	}
+
+	other := o.(DataStoreReqGetAdditionalMeta)
+
+	if dsrgam.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !dsrgam.OwnerID.Equals(other.OwnerID) {
+		return false
+	}
+
+	if !dsrgam.DataType.Equals(other.DataType) {
+		return false
+	}
+
+	if !dsrgam.Version.Equals(other.Version) {
+		return false
+	}
+
+	return dsrgam.MetaBinary.Equals(other.MetaBinary)
+}
+
+// CopyRef copies the current value of the DataStoreReqGetAdditionalMeta
+// and returns a pointer to the new copy
+func (dsrgam DataStoreReqGetAdditionalMeta) CopyRef() types.RVTypePtr {
+	copied := dsrgam.Copy().(DataStoreReqGetAdditionalMeta)
+	return &copied
+}
+
+// Deref takes a pointer to the DataStoreReqGetAdditionalMeta
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (dsrgam *DataStoreReqGetAdditionalMeta) Deref() types.RVType {
+	return *dsrgam
+}
+
+// String returns the string representation of the DataStoreReqGetAdditionalMeta
+func (dsrgam DataStoreReqGetAdditionalMeta) String() string {
+	return dsrgam.FormatToString(0)
+}
+
+// FormatToString pretty-prints the DataStoreReqGetAdditionalMeta using the provided indentation level
+func (dsrgam DataStoreReqGetAdditionalMeta) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("DataStoreReqGetAdditionalMeta{\n")
+	fmt.Fprintf(&b, "%sOwnerID: %s,\n", indentationValues, dsrgam.OwnerID.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sDataType: %s,\n", indentationValues, dsrgam.DataType)
+	fmt.Fprintf(&b, "%sVersion: %s,\n", indentationValues, dsrgam.Version)
+	fmt.Fprintf(&b, "%sMetaBinary: %s,\n", indentationValues, dsrgam.MetaBinary)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewDataStoreReqGetAdditionalMeta returns a new DataStoreReqGetAdditionalMeta
+func NewDataStoreReqGetAdditionalMeta() DataStoreReqGetAdditionalMeta {
+	return DataStoreReqGetAdditionalMeta{
+		OwnerID:    types.NewPID(0),
+		DataType:   types.NewUInt16(0),
+		Version:    types.NewUInt16(0),
+		MetaBinary: types.NewQBuffer(nil),
+	}
+
+}

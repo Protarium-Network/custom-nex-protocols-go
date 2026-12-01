@@ -1,0 +1,107 @@
+// Package types implements all the types used by the ServiceItem protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// ServiceItemRightInfos is a type within the ServiceItem protocol
+type ServiceItemRightInfos struct {
+	types.Structure
+	RightInfos types.List[ServiceItemRightInfo]
+}
+
+// WriteTo writes the ServiceItemRightInfos to the given writable
+func (siri ServiceItemRightInfos) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	siri.RightInfos.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	siri.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the ServiceItemRightInfos from the given readable
+func (siri *ServiceItemRightInfos) ExtractFrom(readable types.Readable) error {
+	if err := siri.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemRightInfos header. %s", err.Error())
+	}
+
+	if err := siri.RightInfos.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemRightInfos.RightInfos. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of ServiceItemRightInfos
+func (siri ServiceItemRightInfos) Copy() types.RVType {
+	copied := NewServiceItemRightInfos()
+
+	copied.StructureVersion = siri.StructureVersion
+	copied.RightInfos = siri.RightInfos.Copy().(types.List[ServiceItemRightInfo])
+
+	return copied
+}
+
+// Equals checks if the given ServiceItemRightInfos contains the same data as the current ServiceItemRightInfos
+func (siri ServiceItemRightInfos) Equals(o types.RVType) bool {
+	if _, ok := o.(ServiceItemRightInfos); !ok {
+		return false
+	}
+
+	other := o.(ServiceItemRightInfos)
+
+	if siri.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	return siri.RightInfos.Equals(other.RightInfos)
+}
+
+// CopyRef copies the current value of the ServiceItemRightInfos
+// and returns a pointer to the new copy
+func (siri ServiceItemRightInfos) CopyRef() types.RVTypePtr {
+	copied := siri.Copy().(ServiceItemRightInfos)
+	return &copied
+}
+
+// Deref takes a pointer to the ServiceItemRightInfos
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (siri *ServiceItemRightInfos) Deref() types.RVType {
+	return *siri
+}
+
+// String returns the string representation of the ServiceItemRightInfos
+func (siri ServiceItemRightInfos) String() string {
+	return siri.FormatToString(0)
+}
+
+// FormatToString pretty-prints the ServiceItemRightInfos using the provided indentation level
+func (siri ServiceItemRightInfos) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("ServiceItemRightInfos{\n")
+	fmt.Fprintf(&b, "%sRightInfos: %s,\n", indentationValues, siri.RightInfos)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewServiceItemRightInfos returns a new ServiceItemRightInfos
+func NewServiceItemRightInfos() ServiceItemRightInfos {
+	return ServiceItemRightInfos{
+		RightInfos: types.NewList[ServiceItemRightInfo](),
+	}
+
+}

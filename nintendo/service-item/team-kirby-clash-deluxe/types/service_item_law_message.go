@@ -1,0 +1,120 @@
+// Package types implements all the types used by the ServiceItem protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// ServiceItemLawMessage is a type within the ServiceItem protocol
+type ServiceItemLawMessage struct {
+	types.Structure
+	IsMessageRequired types.Bool
+	LawMessage        types.String
+}
+
+// WriteTo writes the ServiceItemLawMessage to the given writable
+func (silm ServiceItemLawMessage) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	silm.IsMessageRequired.WriteTo(contentWritable)
+	silm.LawMessage.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	silm.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the ServiceItemLawMessage from the given readable
+func (silm *ServiceItemLawMessage) ExtractFrom(readable types.Readable) error {
+	if err := silm.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemLawMessage header. %s", err.Error())
+	}
+
+	if err := silm.IsMessageRequired.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemLawMessage.IsMessageRequired. %s", err.Error())
+	}
+
+	if err := silm.LawMessage.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemLawMessage.LawMessage. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of ServiceItemLawMessage
+func (silm ServiceItemLawMessage) Copy() types.RVType {
+	copied := NewServiceItemLawMessage()
+
+	copied.StructureVersion = silm.StructureVersion
+	copied.IsMessageRequired = silm.IsMessageRequired.Copy().(types.Bool)
+	copied.LawMessage = silm.LawMessage.Copy().(types.String)
+
+	return copied
+}
+
+// Equals checks if the given ServiceItemLawMessage contains the same data as the current ServiceItemLawMessage
+func (silm ServiceItemLawMessage) Equals(o types.RVType) bool {
+	if _, ok := o.(ServiceItemLawMessage); !ok {
+		return false
+	}
+
+	other := o.(ServiceItemLawMessage)
+
+	if silm.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !silm.IsMessageRequired.Equals(other.IsMessageRequired) {
+		return false
+	}
+
+	return silm.LawMessage.Equals(other.LawMessage)
+}
+
+// CopyRef copies the current value of the ServiceItemLawMessage
+// and returns a pointer to the new copy
+func (silm ServiceItemLawMessage) CopyRef() types.RVTypePtr {
+	copied := silm.Copy().(ServiceItemLawMessage)
+	return &copied
+}
+
+// Deref takes a pointer to the ServiceItemLawMessage
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (silm *ServiceItemLawMessage) Deref() types.RVType {
+	return *silm
+}
+
+// String returns the string representation of the ServiceItemLawMessage
+func (silm ServiceItemLawMessage) String() string {
+	return silm.FormatToString(0)
+}
+
+// FormatToString pretty-prints the ServiceItemLawMessage using the provided indentation level
+func (silm ServiceItemLawMessage) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("ServiceItemLawMessage{\n")
+	fmt.Fprintf(&b, "%sIsMessageRequired: %s,\n", indentationValues, silm.IsMessageRequired)
+	fmt.Fprintf(&b, "%sLawMessage: %s,\n", indentationValues, silm.LawMessage)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewServiceItemLawMessage returns a new ServiceItemLawMessage
+func NewServiceItemLawMessage() ServiceItemLawMessage {
+	return ServiceItemLawMessage{
+		IsMessageRequired: types.NewBool(false),
+		LawMessage:        types.NewString(""),
+	}
+
+}

@@ -1,0 +1,120 @@
+// Package types implements all the types used by the DataStore protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// DataStoreDeleteParam is a type within the DataStore protocol
+type DataStoreDeleteParam struct {
+	types.Structure
+	DataID         types.UInt64
+	UpdatePassword types.UInt64
+}
+
+// WriteTo writes the DataStoreDeleteParam to the given writable
+func (dsdp DataStoreDeleteParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	dsdp.DataID.WriteTo(contentWritable)
+	dsdp.UpdatePassword.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	dsdp.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the DataStoreDeleteParam from the given readable
+func (dsdp *DataStoreDeleteParam) ExtractFrom(readable types.Readable) error {
+	if err := dsdp.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreDeleteParam header. %s", err.Error())
+	}
+
+	if err := dsdp.DataID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreDeleteParam.DataID. %s", err.Error())
+	}
+
+	if err := dsdp.UpdatePassword.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract DataStoreDeleteParam.UpdatePassword. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of DataStoreDeleteParam
+func (dsdp DataStoreDeleteParam) Copy() types.RVType {
+	copied := NewDataStoreDeleteParam()
+
+	copied.StructureVersion = dsdp.StructureVersion
+	copied.DataID = dsdp.DataID.Copy().(types.UInt64)
+	copied.UpdatePassword = dsdp.UpdatePassword.Copy().(types.UInt64)
+
+	return copied
+}
+
+// Equals checks if the given DataStoreDeleteParam contains the same data as the current DataStoreDeleteParam
+func (dsdp DataStoreDeleteParam) Equals(o types.RVType) bool {
+	if _, ok := o.(DataStoreDeleteParam); !ok {
+		return false
+	}
+
+	other := o.(DataStoreDeleteParam)
+
+	if dsdp.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !dsdp.DataID.Equals(other.DataID) {
+		return false
+	}
+
+	return dsdp.UpdatePassword.Equals(other.UpdatePassword)
+}
+
+// CopyRef copies the current value of the DataStoreDeleteParam
+// and returns a pointer to the new copy
+func (dsdp DataStoreDeleteParam) CopyRef() types.RVTypePtr {
+	copied := dsdp.Copy().(DataStoreDeleteParam)
+	return &copied
+}
+
+// Deref takes a pointer to the DataStoreDeleteParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (dsdp *DataStoreDeleteParam) Deref() types.RVType {
+	return *dsdp
+}
+
+// String returns the string representation of the DataStoreDeleteParam
+func (dsdp DataStoreDeleteParam) String() string {
+	return dsdp.FormatToString(0)
+}
+
+// FormatToString pretty-prints the DataStoreDeleteParam using the provided indentation level
+func (dsdp DataStoreDeleteParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("DataStoreDeleteParam{\n")
+	fmt.Fprintf(&b, "%sDataID: %s,\n", indentationValues, dsdp.DataID)
+	fmt.Fprintf(&b, "%sUpdatePassword: %s,\n", indentationValues, dsdp.UpdatePassword)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewDataStoreDeleteParam returns a new DataStoreDeleteParam
+func NewDataStoreDeleteParam() DataStoreDeleteParam {
+	return DataStoreDeleteParam{
+		DataID:         types.NewUInt64(0),
+		UpdatePassword: types.NewUInt64(0),
+	}
+
+}

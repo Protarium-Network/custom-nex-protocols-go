@@ -1,0 +1,72 @@
+// Package protocol implements the Ranking protocol
+package protocol
+
+import (
+	"fmt"
+
+	nex "github.com/PretendoNetwork/nex-go/v2"
+	"github.com/PretendoNetwork/nex-go/v2/types"
+	"github.com/ProtariumNetwork/nex-protocols-go/v2/globals"
+	ranking_types "github.com/ProtariumNetwork/nex-protocols-go/v2/nintendo/ranking/types"
+)
+
+func (protocol *Protocol) handleChangeAttributes(packet nex.PacketInterface) {
+	if protocol.ChangeAttributes == nil {
+		err := nex.NewError(nex.ResultCodes.Core.NotImplemented, "Ranking::ChangeAttributes not implemented")
+
+		globals.Logger.Warning(err.Message)
+		globals.RespondError(packet, ProtocolID, err)
+
+		return
+	}
+
+	request := packet.RMCMessage()
+	callID := request.CallID
+	parameters := request.Parameters
+	endpoint := packet.Sender().Endpoint()
+	parametersStream := nex.NewByteStreamIn(parameters, endpoint.LibraryVersions(), endpoint.ByteStreamSettings())
+
+	var category types.UInt32
+	changeParam := ranking_types.NewRankingChangeAttributesParam()
+	var uniqueID types.UInt64
+
+	var err error
+
+	err = category.ExtractFrom(parametersStream)
+	if err != nil {
+		_, rmcError := protocol.ChangeAttributes(fmt.Errorf("failed to read category from parameters. %s", err.Error()), packet, callID, category, changeParam, uniqueID)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	err = changeParam.ExtractFrom(parametersStream)
+	if err != nil {
+		_, rmcError := protocol.ChangeAttributes(fmt.Errorf("failed to read changeParam from parameters. %s", err.Error()), packet, callID, category, changeParam, uniqueID)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	err = uniqueID.ExtractFrom(parametersStream)
+	if err != nil {
+		_, rmcError := protocol.ChangeAttributes(fmt.Errorf("failed to read uniqueID from parameters. %s", err.Error()), packet, callID, category, changeParam, uniqueID)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	rmcMessage, rmcError := protocol.ChangeAttributes(nil, packet, callID, category, changeParam, uniqueID)
+	if rmcError != nil {
+		globals.RespondError(packet, ProtocolID, rmcError)
+		return
+	}
+
+	globals.Respond(packet, rmcMessage)
+}

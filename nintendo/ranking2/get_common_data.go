@@ -1,0 +1,72 @@
+// Package protocol implements the Ranking2 protocol
+package protocol
+
+import (
+	"fmt"
+
+	nex "github.com/PretendoNetwork/nex-go/v2"
+	"github.com/PretendoNetwork/nex-go/v2/types"
+	"github.com/ProtariumNetwork/nex-protocols-go/v2/globals"
+	"github.com/ProtariumNetwork/nex-protocols-go/v2/nintendo/ranking2/constants"
+)
+
+func (protocol *Protocol) handleGetCommonData(packet nex.PacketInterface) {
+	if protocol.GetCommonData == nil {
+		err := nex.NewError(nex.ResultCodes.Core.NotImplemented, "Ranking2::GetCommonData not implemented")
+
+		globals.Logger.Warning(err.Message)
+		globals.RespondError(packet, ProtocolID, err)
+
+		return
+	}
+
+	request := packet.RMCMessage()
+	callID := request.CallID
+	parameters := request.Parameters
+	endpoint := packet.Sender().Endpoint()
+	parametersStream := nex.NewByteStreamIn(parameters, endpoint.LibraryVersions(), endpoint.ByteStreamSettings())
+
+	var optionFlags constants.Ranking2GetOptionFlags
+	var principalID types.PID
+	var nexUniqueID types.UInt64
+
+	var err error
+
+	err = optionFlags.ExtractFrom(parametersStream)
+	if err != nil {
+		_, rmcError := protocol.GetCommonData(fmt.Errorf("failed to read optionFlags from parameters. %s", err.Error()), packet, callID, optionFlags, principalID, nexUniqueID)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	err = principalID.ExtractFrom(parametersStream)
+	if err != nil {
+		_, rmcError := protocol.GetCommonData(fmt.Errorf("failed to read principalID from parameters. %s", err.Error()), packet, callID, optionFlags, principalID, nexUniqueID)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	err = nexUniqueID.ExtractFrom(parametersStream)
+	if err != nil {
+		_, rmcError := protocol.GetCommonData(fmt.Errorf("failed to read nexUniqueID from parameters. %s", err.Error()), packet, callID, optionFlags, principalID, nexUniqueID)
+		if rmcError != nil {
+			globals.RespondError(packet, ProtocolID, rmcError)
+		}
+
+		return
+	}
+
+	rmcMessage, rmcError := protocol.GetCommonData(nil, packet, callID, optionFlags, principalID, nexUniqueID)
+	if rmcError != nil {
+		globals.RespondError(packet, ProtocolID, rmcError)
+		return
+	}
+
+	globals.Respond(packet, rmcMessage)
+}

@@ -1,0 +1,121 @@
+// Package types implements all the types used by the ServiceItem protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// ServiceItemUseServiceItemResponse is a type within the ServiceItem protocol
+type ServiceItemUseServiceItemResponse struct {
+	types.Structure
+	ServiceItemEShopResponse
+	NullableUsedInfo types.List[ServiceItemUsedInfo]
+}
+
+// WriteTo writes the ServiceItemUseServiceItemResponse to the given writable
+func (siusir ServiceItemUseServiceItemResponse) WriteTo(writable types.Writable) {
+	siusir.ServiceItemEShopResponse.WriteTo(writable)
+
+	contentWritable := writable.CopyNew()
+
+	siusir.NullableUsedInfo.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	siusir.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the ServiceItemUseServiceItemResponse from the given readable
+func (siusir *ServiceItemUseServiceItemResponse) ExtractFrom(readable types.Readable) error {
+	if err := siusir.ServiceItemEShopResponse.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemUseServiceItemResponse.ServiceItemEShopResponse. %s", err.Error())
+	}
+
+	if err := siusir.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemUseServiceItemResponse header. %s", err.Error())
+	}
+
+	if err := siusir.NullableUsedInfo.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemUseServiceItemResponse.NullableUsedInfo. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of ServiceItemUseServiceItemResponse
+func (siusir ServiceItemUseServiceItemResponse) Copy() types.RVType {
+	copied := NewServiceItemUseServiceItemResponse()
+
+	copied.StructureVersion = siusir.StructureVersion
+	copied.ServiceItemEShopResponse = siusir.ServiceItemEShopResponse.Copy().(ServiceItemEShopResponse)
+	copied.NullableUsedInfo = siusir.NullableUsedInfo.Copy().(types.List[ServiceItemUsedInfo])
+
+	return copied
+}
+
+// Equals checks if the given ServiceItemUseServiceItemResponse contains the same data as the current ServiceItemUseServiceItemResponse
+func (siusir ServiceItemUseServiceItemResponse) Equals(o types.RVType) bool {
+	if _, ok := o.(ServiceItemUseServiceItemResponse); !ok {
+		return false
+	}
+
+	other := o.(ServiceItemUseServiceItemResponse)
+
+	if siusir.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !siusir.ServiceItemEShopResponse.Equals(other.ServiceItemEShopResponse) {
+		return false
+	}
+
+	return siusir.NullableUsedInfo.Equals(other.NullableUsedInfo)
+}
+
+// CopyRef copies the current value of the ServiceItemUseServiceItemResponse
+// and returns a pointer to the new copy
+func (siusir ServiceItemUseServiceItemResponse) CopyRef() types.RVTypePtr {
+	copied := siusir.Copy().(ServiceItemUseServiceItemResponse)
+	return &copied
+}
+
+// Deref takes a pointer to the ServiceItemUseServiceItemResponse
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (siusir *ServiceItemUseServiceItemResponse) Deref() types.RVType {
+	return *siusir
+}
+
+// String returns the string representation of the ServiceItemUseServiceItemResponse
+func (siusir ServiceItemUseServiceItemResponse) String() string {
+	return siusir.FormatToString(0)
+}
+
+// FormatToString pretty-prints the ServiceItemUseServiceItemResponse using the provided indentation level
+func (siusir ServiceItemUseServiceItemResponse) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("ServiceItemUseServiceItemResponse{\n")
+	fmt.Fprintf(&b, "%sServiceItemEShopResponse (parent): %s,\n", indentationValues, siusir.ServiceItemEShopResponse.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sNullableUsedInfo: %s,\n", indentationValues, siusir.NullableUsedInfo)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewServiceItemUseServiceItemResponse returns a new ServiceItemUseServiceItemResponse
+func NewServiceItemUseServiceItemResponse() ServiceItemUseServiceItemResponse {
+	return ServiceItemUseServiceItemResponse{
+		ServiceItemEShopResponse: NewServiceItemEShopResponse(),
+		NullableUsedInfo:         types.NewList[ServiceItemUsedInfo](),
+	}
+
+}

@@ -1,0 +1,121 @@
+// Package types implements all the types used by the ServiceItem protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// ServiceItemGetServiceItemRightResponse is a type within the ServiceItem protocol
+type ServiceItemGetServiceItemRightResponse struct {
+	types.Structure
+	ServiceItemEShopResponse
+	NullableRightInfos types.List[ServiceItemRightInfos]
+}
+
+// WriteTo writes the ServiceItemGetServiceItemRightResponse to the given writable
+func (sigsirr ServiceItemGetServiceItemRightResponse) WriteTo(writable types.Writable) {
+	sigsirr.ServiceItemEShopResponse.WriteTo(writable)
+
+	contentWritable := writable.CopyNew()
+
+	sigsirr.NullableRightInfos.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	sigsirr.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the ServiceItemGetServiceItemRightResponse from the given readable
+func (sigsirr *ServiceItemGetServiceItemRightResponse) ExtractFrom(readable types.Readable) error {
+	if err := sigsirr.ServiceItemEShopResponse.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemGetServiceItemRightResponse.ServiceItemEShopResponse. %s", err.Error())
+	}
+
+	if err := sigsirr.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemGetServiceItemRightResponse header. %s", err.Error())
+	}
+
+	if err := sigsirr.NullableRightInfos.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemGetServiceItemRightResponse.NullableRightInfos. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of ServiceItemGetServiceItemRightResponse
+func (sigsirr ServiceItemGetServiceItemRightResponse) Copy() types.RVType {
+	copied := NewServiceItemGetServiceItemRightResponse()
+
+	copied.StructureVersion = sigsirr.StructureVersion
+	copied.ServiceItemEShopResponse = sigsirr.ServiceItemEShopResponse.Copy().(ServiceItemEShopResponse)
+	copied.NullableRightInfos = sigsirr.NullableRightInfos.Copy().(types.List[ServiceItemRightInfos])
+
+	return copied
+}
+
+// Equals checks if the given ServiceItemGetServiceItemRightResponse contains the same data as the current ServiceItemGetServiceItemRightResponse
+func (sigsirr ServiceItemGetServiceItemRightResponse) Equals(o types.RVType) bool {
+	if _, ok := o.(ServiceItemGetServiceItemRightResponse); !ok {
+		return false
+	}
+
+	other := o.(ServiceItemGetServiceItemRightResponse)
+
+	if sigsirr.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !sigsirr.ServiceItemEShopResponse.Equals(other.ServiceItemEShopResponse) {
+		return false
+	}
+
+	return sigsirr.NullableRightInfos.Equals(other.NullableRightInfos)
+}
+
+// CopyRef copies the current value of the ServiceItemGetServiceItemRightResponse
+// and returns a pointer to the new copy
+func (sigsirr ServiceItemGetServiceItemRightResponse) CopyRef() types.RVTypePtr {
+	copied := sigsirr.Copy().(ServiceItemGetServiceItemRightResponse)
+	return &copied
+}
+
+// Deref takes a pointer to the ServiceItemGetServiceItemRightResponse
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (sigsirr *ServiceItemGetServiceItemRightResponse) Deref() types.RVType {
+	return *sigsirr
+}
+
+// String returns the string representation of the ServiceItemGetServiceItemRightResponse
+func (sigsirr ServiceItemGetServiceItemRightResponse) String() string {
+	return sigsirr.FormatToString(0)
+}
+
+// FormatToString pretty-prints the ServiceItemGetServiceItemRightResponse using the provided indentation level
+func (sigsirr ServiceItemGetServiceItemRightResponse) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("ServiceItemGetServiceItemRightResponse{\n")
+	fmt.Fprintf(&b, "%sServiceItemEShopResponse (parent): %s,\n", indentationValues, sigsirr.ServiceItemEShopResponse.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sNullableRightInfos: %s,\n", indentationValues, sigsirr.NullableRightInfos)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewServiceItemGetServiceItemRightResponse returns a new ServiceItemGetServiceItemRightResponse
+func NewServiceItemGetServiceItemRightResponse() ServiceItemGetServiceItemRightResponse {
+	return ServiceItemGetServiceItemRightResponse{
+		ServiceItemEShopResponse: NewServiceItemEShopResponse(),
+		NullableRightInfos:       types.NewList[ServiceItemRightInfos](),
+	}
+
+}

@@ -1,0 +1,198 @@
+// Package types implements all the types used by the ServiceItem protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// ServiceItemUseServiceItemByAccountParam is a type within the ServiceItem protocol
+type ServiceItemUseServiceItemByAccountParam struct {
+	types.Structure
+	ReferenceIDForUse         types.String
+	ReferenceIDForRightBinary types.String
+	UseType                   types.UInt8
+	UseNumber                 types.UInt8
+	RightBinary               types.QBuffer
+	LogMessage                types.String
+	UniqueID                  types.UInt32
+	Platform                  types.UInt8
+}
+
+// WriteTo writes the ServiceItemUseServiceItemByAccountParam to the given writable
+func (siusibap ServiceItemUseServiceItemByAccountParam) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	siusibap.ReferenceIDForUse.WriteTo(contentWritable)
+	siusibap.ReferenceIDForRightBinary.WriteTo(contentWritable)
+	siusibap.UseType.WriteTo(contentWritable)
+	siusibap.UseNumber.WriteTo(contentWritable)
+	siusibap.RightBinary.WriteTo(contentWritable)
+	siusibap.LogMessage.WriteTo(contentWritable)
+	siusibap.UniqueID.WriteTo(contentWritable)
+	siusibap.Platform.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	siusibap.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the ServiceItemUseServiceItemByAccountParam from the given readable
+func (siusibap *ServiceItemUseServiceItemByAccountParam) ExtractFrom(readable types.Readable) error {
+	if err := siusibap.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemUseServiceItemByAccountParam header. %s", err.Error())
+	}
+
+	if err := siusibap.ReferenceIDForUse.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemUseServiceItemByAccountParam.ReferenceIDForUse. %s", err.Error())
+	}
+
+	if err := siusibap.ReferenceIDForRightBinary.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemUseServiceItemByAccountParam.ReferenceIDForRightBinary. %s", err.Error())
+	}
+
+	if err := siusibap.UseType.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemUseServiceItemByAccountParam.UseType. %s", err.Error())
+	}
+
+	if err := siusibap.UseNumber.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemUseServiceItemByAccountParam.UseNumber. %s", err.Error())
+	}
+
+	if err := siusibap.RightBinary.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemUseServiceItemByAccountParam.RightBinary. %s", err.Error())
+	}
+
+	if err := siusibap.LogMessage.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemUseServiceItemByAccountParam.LogMessage. %s", err.Error())
+	}
+
+	if err := siusibap.UniqueID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemUseServiceItemByAccountParam.UniqueID. %s", err.Error())
+	}
+
+	if err := siusibap.Platform.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract ServiceItemUseServiceItemByAccountParam.Platform. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of ServiceItemUseServiceItemByAccountParam
+func (siusibap ServiceItemUseServiceItemByAccountParam) Copy() types.RVType {
+	copied := NewServiceItemUseServiceItemByAccountParam()
+
+	copied.StructureVersion = siusibap.StructureVersion
+	copied.ReferenceIDForUse = siusibap.ReferenceIDForUse.Copy().(types.String)
+	copied.ReferenceIDForRightBinary = siusibap.ReferenceIDForRightBinary.Copy().(types.String)
+	copied.UseType = siusibap.UseType.Copy().(types.UInt8)
+	copied.UseNumber = siusibap.UseNumber.Copy().(types.UInt8)
+	copied.RightBinary = siusibap.RightBinary.Copy().(types.QBuffer)
+	copied.LogMessage = siusibap.LogMessage.Copy().(types.String)
+	copied.UniqueID = siusibap.UniqueID.Copy().(types.UInt32)
+	copied.Platform = siusibap.Platform.Copy().(types.UInt8)
+
+	return copied
+}
+
+// Equals checks if the given ServiceItemUseServiceItemByAccountParam contains the same data as the current ServiceItemUseServiceItemByAccountParam
+func (siusibap ServiceItemUseServiceItemByAccountParam) Equals(o types.RVType) bool {
+	if _, ok := o.(ServiceItemUseServiceItemByAccountParam); !ok {
+		return false
+	}
+
+	other := o.(ServiceItemUseServiceItemByAccountParam)
+
+	if siusibap.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !siusibap.ReferenceIDForUse.Equals(other.ReferenceIDForUse) {
+		return false
+	}
+
+	if !siusibap.ReferenceIDForRightBinary.Equals(other.ReferenceIDForRightBinary) {
+		return false
+	}
+
+	if !siusibap.UseType.Equals(other.UseType) {
+		return false
+	}
+
+	if !siusibap.UseNumber.Equals(other.UseNumber) {
+		return false
+	}
+
+	if !siusibap.RightBinary.Equals(other.RightBinary) {
+		return false
+	}
+
+	if !siusibap.LogMessage.Equals(other.LogMessage) {
+		return false
+	}
+
+	if !siusibap.UniqueID.Equals(other.UniqueID) {
+		return false
+	}
+
+	return siusibap.Platform.Equals(other.Platform)
+}
+
+// CopyRef copies the current value of the ServiceItemUseServiceItemByAccountParam
+// and returns a pointer to the new copy
+func (siusibap ServiceItemUseServiceItemByAccountParam) CopyRef() types.RVTypePtr {
+	copied := siusibap.Copy().(ServiceItemUseServiceItemByAccountParam)
+	return &copied
+}
+
+// Deref takes a pointer to the ServiceItemUseServiceItemByAccountParam
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (siusibap *ServiceItemUseServiceItemByAccountParam) Deref() types.RVType {
+	return *siusibap
+}
+
+// String returns the string representation of the ServiceItemUseServiceItemByAccountParam
+func (siusibap ServiceItemUseServiceItemByAccountParam) String() string {
+	return siusibap.FormatToString(0)
+}
+
+// FormatToString pretty-prints the ServiceItemUseServiceItemByAccountParam using the provided indentation level
+func (siusibap ServiceItemUseServiceItemByAccountParam) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("ServiceItemUseServiceItemByAccountParam{\n")
+	fmt.Fprintf(&b, "%sReferenceIDForUse: %s,\n", indentationValues, siusibap.ReferenceIDForUse)
+	fmt.Fprintf(&b, "%sReferenceIDForRightBinary: %s,\n", indentationValues, siusibap.ReferenceIDForRightBinary)
+	fmt.Fprintf(&b, "%sUseType: %s,\n", indentationValues, siusibap.UseType)
+	fmt.Fprintf(&b, "%sUseNumber: %s,\n", indentationValues, siusibap.UseNumber)
+	fmt.Fprintf(&b, "%sRightBinary: %s,\n", indentationValues, siusibap.RightBinary)
+	fmt.Fprintf(&b, "%sLogMessage: %s,\n", indentationValues, siusibap.LogMessage)
+	fmt.Fprintf(&b, "%sUniqueID: %s,\n", indentationValues, siusibap.UniqueID)
+	fmt.Fprintf(&b, "%sPlatform: %s,\n", indentationValues, siusibap.Platform)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewServiceItemUseServiceItemByAccountParam returns a new ServiceItemUseServiceItemByAccountParam
+func NewServiceItemUseServiceItemByAccountParam() ServiceItemUseServiceItemByAccountParam {
+	return ServiceItemUseServiceItemByAccountParam{
+		ReferenceIDForUse:         types.NewString(""),
+		ReferenceIDForRightBinary: types.NewString(""),
+		UseType:                   types.NewUInt8(0),
+		UseNumber:                 types.NewUInt8(0),
+		RightBinary:               types.NewQBuffer(nil),
+		LogMessage:                types.NewString(""),
+		UniqueID:                  types.NewUInt32(0),
+		Platform:                  types.NewUInt8(0),
+	}
+
+}

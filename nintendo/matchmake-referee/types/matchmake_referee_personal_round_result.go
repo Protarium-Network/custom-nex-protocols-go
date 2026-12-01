@@ -1,0 +1,159 @@
+// Package types implements all the types used by the MatchmakeReferee protocol
+package types
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/PretendoNetwork/nex-go/v2/types"
+)
+
+// MatchmakeRefereePersonalRoundResult is a type within the MatchmakeReferee protocol
+type MatchmakeRefereePersonalRoundResult struct {
+	types.Structure
+	PID                     types.PID
+	PersonalRoundResultFlag types.UInt32
+	RoundWinLoss            types.UInt32
+	RatingValueChange       types.Int32
+	Buffer                  types.QBuffer
+}
+
+// WriteTo writes the MatchmakeRefereePersonalRoundResult to the given writable
+func (mrprr MatchmakeRefereePersonalRoundResult) WriteTo(writable types.Writable) {
+	contentWritable := writable.CopyNew()
+
+	mrprr.PID.WriteTo(contentWritable)
+	mrprr.PersonalRoundResultFlag.WriteTo(contentWritable)
+	mrprr.RoundWinLoss.WriteTo(contentWritable)
+	mrprr.RatingValueChange.WriteTo(contentWritable)
+	mrprr.Buffer.WriteTo(contentWritable)
+
+	content := contentWritable.Bytes()
+
+	mrprr.WriteHeaderTo(writable, uint32(len(content)))
+
+	writable.Write(content)
+}
+
+// ExtractFrom extracts the MatchmakeRefereePersonalRoundResult from the given readable
+func (mrprr *MatchmakeRefereePersonalRoundResult) ExtractFrom(readable types.Readable) error {
+	if err := mrprr.ExtractHeaderFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MatchmakeRefereePersonalRoundResult header. %s", err.Error())
+	}
+
+	if err := mrprr.PID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MatchmakeRefereePersonalRoundResult.PID. %s", err.Error())
+	}
+
+	if err := mrprr.PersonalRoundResultFlag.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MatchmakeRefereePersonalRoundResult.PersonalRoundResultFlag. %s", err.Error())
+	}
+
+	if err := mrprr.RoundWinLoss.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MatchmakeRefereePersonalRoundResult.RoundWinLoss. %s", err.Error())
+	}
+
+	if err := mrprr.RatingValueChange.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MatchmakeRefereePersonalRoundResult.RatingValueChange. %s", err.Error())
+	}
+
+	if err := mrprr.Buffer.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract MatchmakeRefereePersonalRoundResult.Buffer. %s", err.Error())
+	}
+
+	return nil
+}
+
+// Copy returns a new copied instance of MatchmakeRefereePersonalRoundResult
+func (mrprr MatchmakeRefereePersonalRoundResult) Copy() types.RVType {
+	copied := NewMatchmakeRefereePersonalRoundResult()
+
+	copied.StructureVersion = mrprr.StructureVersion
+	copied.PID = mrprr.PID.Copy().(types.PID)
+	copied.PersonalRoundResultFlag = mrprr.PersonalRoundResultFlag.Copy().(types.UInt32)
+	copied.RoundWinLoss = mrprr.RoundWinLoss.Copy().(types.UInt32)
+	copied.RatingValueChange = mrprr.RatingValueChange.Copy().(types.Int32)
+	copied.Buffer = mrprr.Buffer.Copy().(types.QBuffer)
+
+	return copied
+}
+
+// Equals checks if the given MatchmakeRefereePersonalRoundResult contains the same data as the current MatchmakeRefereePersonalRoundResult
+func (mrprr MatchmakeRefereePersonalRoundResult) Equals(o types.RVType) bool {
+	if _, ok := o.(MatchmakeRefereePersonalRoundResult); !ok {
+		return false
+	}
+
+	other := o.(MatchmakeRefereePersonalRoundResult)
+
+	if mrprr.StructureVersion != other.StructureVersion {
+		return false
+	}
+
+	if !mrprr.PID.Equals(other.PID) {
+		return false
+	}
+
+	if !mrprr.PersonalRoundResultFlag.Equals(other.PersonalRoundResultFlag) {
+		return false
+	}
+
+	if !mrprr.RoundWinLoss.Equals(other.RoundWinLoss) {
+		return false
+	}
+
+	if !mrprr.RatingValueChange.Equals(other.RatingValueChange) {
+		return false
+	}
+
+	return mrprr.Buffer.Equals(other.Buffer)
+}
+
+// CopyRef copies the current value of the MatchmakeRefereePersonalRoundResult
+// and returns a pointer to the new copy
+func (mrprr MatchmakeRefereePersonalRoundResult) CopyRef() types.RVTypePtr {
+	copied := mrprr.Copy().(MatchmakeRefereePersonalRoundResult)
+	return &copied
+}
+
+// Deref takes a pointer to the MatchmakeRefereePersonalRoundResult
+// and dereferences it to the raw value.
+// Only useful when working with an instance of RVTypePtr
+func (mrprr *MatchmakeRefereePersonalRoundResult) Deref() types.RVType {
+	return *mrprr
+}
+
+// String returns the string representation of the MatchmakeRefereePersonalRoundResult
+func (mrprr MatchmakeRefereePersonalRoundResult) String() string {
+	return mrprr.FormatToString(0)
+}
+
+// FormatToString pretty-prints the MatchmakeRefereePersonalRoundResult using the provided indentation level
+func (mrprr MatchmakeRefereePersonalRoundResult) FormatToString(indentationLevel int) string {
+	indentationValues := strings.Repeat("\t", indentationLevel+1)
+	indentationEnd := strings.Repeat("\t", indentationLevel)
+
+	var b strings.Builder
+
+	b.WriteString("MatchmakeRefereePersonalRoundResult{\n")
+	fmt.Fprintf(&b, "%sPID: %s,\n", indentationValues, mrprr.PID.FormatToString(indentationLevel+1))
+	fmt.Fprintf(&b, "%sPersonalRoundResultFlag: %s,\n", indentationValues, mrprr.PersonalRoundResultFlag)
+	fmt.Fprintf(&b, "%sRoundWinLoss: %s,\n", indentationValues, mrprr.RoundWinLoss)
+	fmt.Fprintf(&b, "%sRatingValueChange: %s,\n", indentationValues, mrprr.RatingValueChange)
+	fmt.Fprintf(&b, "%sBuffer: %s,\n", indentationValues, mrprr.Buffer)
+	fmt.Fprintf(&b, "%s}", indentationEnd)
+
+	return b.String()
+}
+
+// NewMatchmakeRefereePersonalRoundResult returns a new MatchmakeRefereePersonalRoundResult
+func NewMatchmakeRefereePersonalRoundResult() MatchmakeRefereePersonalRoundResult {
+	return MatchmakeRefereePersonalRoundResult{
+		PID:                     types.NewPID(0),
+		PersonalRoundResultFlag: types.NewUInt32(0),
+		RoundWinLoss:            types.NewUInt32(0),
+		RatingValueChange:       types.NewInt32(0),
+		Buffer:                  types.NewQBuffer(nil),
+	}
+
+}

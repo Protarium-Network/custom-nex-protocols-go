@@ -1,4 +1,4 @@
-// Package types implements all the types used by the PrivilegeEx protocol
+
 package types
 
 import (
@@ -13,7 +13,7 @@ type PrivilegeEx struct {
 	types.Structure
 	ID          types.UInt32
 	Description types.String
-	Duration    types.SInt32
+	Duration    types.Int32
 }
 
 // WriteTo writes the PrivilegeEx to the given writable
@@ -59,12 +59,12 @@ func (p PrivilegeEx) Copy() types.RVType {
 	copied.StructureVersion = p.StructureVersion
 	copied.ID = p.ID.Copy().(types.UInt32)
 	copied.Description = p.Description.Copy().(types.String)
-	copied.Duration = p.Duration.Copy().(types.SInt32)
+	copied.Duration = p.Duration.Copy().(types.Int32)
 
 	return copied
 }
 
-// Equals checks if the given PrivilegeEx contains the same data as the current PrivilegeEx
+// Equals checks if the given PrivilegeEx contains the same data
 func (p PrivilegeEx) Equals(o types.RVType) bool {
 	other, ok := o.(PrivilegeEx)
 
@@ -76,15 +76,12 @@ func (p PrivilegeEx) Equals(o types.RVType) bool {
 }
 
 // CopyRef copies the current value of the PrivilegeEx
-// and returns a pointer to the new copy
 func (p PrivilegeEx) CopyRef() types.RVTypePtr {
 	copied := p.Copy().(PrivilegeEx)
 	return &copied
 }
 
-// Deref takes a pointer to the PrivilegeEx
-// and dereferences it to the raw value.
-// Only useful when working with an instance of RVTypePtr
+// Deref dereferences the PrivilegeEx pointer
 func (p *PrivilegeEx) Deref() types.RVType {
 	return *p
 }
@@ -94,12 +91,17 @@ func (p PrivilegeEx) String() string {
 	return p.FormatToString(0)
 }
 
-// FormatToString pretty-prints the PrivilegeEx using the provided indentation level
+// FormatToString pretty-prints the PrivilegeEx
 func (p PrivilegeEx) FormatToString(indentationLevel int) string {
 	indentationValues := strings.Repeat("\t", indentationLevel+1)
 	indentationEnd := strings.Repeat("\t", indentationLevel)
 
-	return fmt.Sprintf("PrivilegeEx{\n%sID: %s,\n%sDescription: %s,\n%sDuration: %s\n%s}", indentationValues, p.ID, indentationValues, p.Description, indentationValues, p.Duration, indentationEnd,
+	return fmt.Sprintf(
+		"PrivilegeEx{\n%sID: %s,\n%sDescription: %s,\n%sDuration: %s\n%s}",
+		indentationValues, p.ID,
+		indentationValues, p.Description,
+		indentationValues, p.Duration,
+		indentationEnd,
 	)
 }
 
@@ -108,6 +110,6 @@ func NewPrivilegeEx() PrivilegeEx {
 	return PrivilegeEx{
 		ID:          types.NewUInt32(0),
 		Description: types.NewString(""),
-		Duration:    types.NewSInt32(0),
+		Duration:    types.NewInt32(0),
 	}
 }

@@ -11,9 +11,9 @@ import (
 // CompetitionRankingInfo is a type within the Ranking protocol
 type CompetitionRankingInfo struct {
 	types.Structure
-	Unknown  types.UInt32
-	Unknown2 types.UInt32
-	Unknown3 types.List[types.UInt32]
+	ID types.UInt32
+	NumberOfParticipants types.UInt32
+	TeamScores types.List[types.UInt32]
 }
 
 // WriteTo writes the CompetitionRankingInfo to the given writable

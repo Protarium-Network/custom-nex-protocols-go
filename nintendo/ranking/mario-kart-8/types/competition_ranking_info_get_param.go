@@ -11,15 +11,15 @@ import (
 // CompetitionRankingInfoGetParam is a type within the Ranking protocol
 type CompetitionRankingInfoGetParam struct {
 	types.Structure
-	Unknown types.UInt8
-	Result  types.ResultRange
+	RankOrder types.UInt8
+	Result    types.ResultRange
 }
 
 // WriteTo writes the CompetitionRankingInfoGetParam to the given writable
 func (crigp CompetitionRankingInfoGetParam) WriteTo(writable types.Writable) {
 	contentWritable := writable.CopyNew()
 
-	crigp.Unknown.WriteTo(contentWritable)
+	crigp.RankOrder.WriteTo(contentWritable)
 	crigp.Result.WriteTo(contentWritable)
 
 	content := contentWritable.Bytes()
@@ -35,8 +35,8 @@ func (crigp *CompetitionRankingInfoGetParam) ExtractFrom(readable types.Readable
 		return fmt.Errorf("failed to extract CompetitionRankingInfoGetParam header. %s", err.Error())
 	}
 
-	if err := crigp.Unknown.ExtractFrom(readable); err != nil {
-		return fmt.Errorf("failed to extract CompetitionRankingInfoGetParam.Unknown. %s", err.Error())
+	if err := crigp.RankOrder.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract CompetitionRankingInfoGetParam.RankOrder. %s", err.Error())
 	}
 
 	if err := crigp.Result.ExtractFrom(readable); err != nil {
@@ -51,7 +51,7 @@ func (crigp CompetitionRankingInfoGetParam) Copy() types.RVType {
 	copied := NewCompetitionRankingInfoGetParam()
 
 	copied.StructureVersion = crigp.StructureVersion
-	copied.Unknown = crigp.Unknown.Copy().(types.UInt8)
+	copied.RankOrder = crigp.RankOrder.Copy().(types.UInt8)
 	copied.Result = crigp.Result.Copy().(types.ResultRange)
 
 	return copied
@@ -69,7 +69,7 @@ func (crigp CompetitionRankingInfoGetParam) Equals(o types.RVType) bool {
 		return false
 	}
 
-	if !crigp.Unknown.Equals(other.Unknown) {
+	if !crigp.RankOrder.Equals(other.RankOrder) {
 		return false
 	}
 
@@ -103,7 +103,7 @@ func (crigp CompetitionRankingInfoGetParam) FormatToString(indentationLevel int)
 	var b strings.Builder
 
 	b.WriteString("CompetitionRankingInfoGetParam{\n")
-	fmt.Fprintf(&b, "%sUnknown: %s,\n", indentationValues, crigp.Unknown)
+	fmt.Fprintf(&b, "%sRankOrder: %s,\n", indentationValues, crigp.RankOrder)
 	fmt.Fprintf(&b, "%sResult: %s,\n", indentationValues, crigp.Result.FormatToString(indentationLevel+1))
 	fmt.Fprintf(&b, "%s}", indentationEnd)
 
@@ -113,8 +113,7 @@ func (crigp CompetitionRankingInfoGetParam) FormatToString(indentationLevel int)
 // NewCompetitionRankingInfoGetParam returns a new CompetitionRankingInfoGetParam
 func NewCompetitionRankingInfoGetParam() CompetitionRankingInfoGetParam {
 	return CompetitionRankingInfoGetParam{
-		Unknown: types.NewUInt8(0),
-		Result:  types.NewResultRange(),
+		RankOrder: types.NewUInt8(0),
+		Result:    types.NewResultRange(),
 	}
-
 }

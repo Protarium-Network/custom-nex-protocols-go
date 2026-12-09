@@ -11,18 +11,18 @@ import (
 // CompetitionRankingInfo is a type within the Ranking protocol
 type CompetitionRankingInfo struct {
 	types.Structure
-	ID types.UInt32
+	ID                   types.UInt32
 	NumberOfParticipants types.UInt32
-	TeamScores types.List[types.UInt32]
+	TeamScores           types.List[types.UInt32]
 }
 
 // WriteTo writes the CompetitionRankingInfo to the given writable
 func (cri CompetitionRankingInfo) WriteTo(writable types.Writable) {
 	contentWritable := writable.CopyNew()
 
-	cri.Unknown.WriteTo(contentWritable)
-	cri.Unknown2.WriteTo(contentWritable)
-	cri.Unknown3.WriteTo(contentWritable)
+	cri.ID.WriteTo(contentWritable)
+	cri.NumberOfParticipants.WriteTo(contentWritable)
+	cri.TeamScores.WriteTo(contentWritable)
 
 	content := contentWritable.Bytes()
 
@@ -37,16 +37,16 @@ func (cri *CompetitionRankingInfo) ExtractFrom(readable types.Readable) error {
 		return fmt.Errorf("failed to extract CompetitionRankingInfo header. %s", err.Error())
 	}
 
-	if err := cri.Unknown.ExtractFrom(readable); err != nil {
-		return fmt.Errorf("failed to extract CompetitionRankingInfo.Unknown. %s", err.Error())
+	if err := cri.ID.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract CompetitionRankingInfo.ID. %s", err.Error())
 	}
 
-	if err := cri.Unknown2.ExtractFrom(readable); err != nil {
-		return fmt.Errorf("failed to extract CompetitionRankingInfo.Unknown2. %s", err.Error())
+	if err := cri.NumberOfParticipants.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract CompetitionRankingInfo.NumberOfParticipants. %s", err.Error())
 	}
 
-	if err := cri.Unknown3.ExtractFrom(readable); err != nil {
-		return fmt.Errorf("failed to extract CompetitionRankingInfo.Unknown3. %s", err.Error())
+	if err := cri.TeamScores.ExtractFrom(readable); err != nil {
+		return fmt.Errorf("failed to extract CompetitionRankingInfo.TeamScores. %s", err.Error())
 	}
 
 	return nil
@@ -57,9 +57,9 @@ func (cri CompetitionRankingInfo) Copy() types.RVType {
 	copied := NewCompetitionRankingInfo()
 
 	copied.StructureVersion = cri.StructureVersion
-	copied.Unknown = cri.Unknown.Copy().(types.UInt32)
-	copied.Unknown2 = cri.Unknown2.Copy().(types.UInt32)
-	copied.Unknown3 = cri.Unknown3.Copy().(types.List[types.UInt32])
+	copied.ID = cri.ID.Copy().(types.UInt32)
+	copied.NumberOfParticipants = cri.NumberOfParticipants.Copy().(types.UInt32)
+	copied.TeamScores = cri.TeamScores.Copy().(types.List[types.UInt32])
 
 	return copied
 }
@@ -76,15 +76,15 @@ func (cri CompetitionRankingInfo) Equals(o types.RVType) bool {
 		return false
 	}
 
-	if !cri.Unknown.Equals(other.Unknown) {
+	if !cri.ID.Equals(other.ID) {
 		return false
 	}
 
-	if !cri.Unknown2.Equals(other.Unknown2) {
+	if !cri.NumberOfParticipants.Equals(other.NumberOfParticipants) {
 		return false
 	}
 
-	return cri.Unknown3.Equals(other.Unknown3)
+	return cri.TeamScores.Equals(other.TeamScores)
 }
 
 // CopyRef copies the current value of the CompetitionRankingInfo
@@ -114,9 +114,9 @@ func (cri CompetitionRankingInfo) FormatToString(indentationLevel int) string {
 	var b strings.Builder
 
 	b.WriteString("CompetitionRankingInfo{\n")
-	fmt.Fprintf(&b, "%sUnknown: %s,\n", indentationValues, cri.Unknown)
-	fmt.Fprintf(&b, "%sUnknown2: %s,\n", indentationValues, cri.Unknown2)
-	fmt.Fprintf(&b, "%sUnknown3: %s,\n", indentationValues, cri.Unknown3)
+	fmt.Fprintf(&b, "%sID: %s,\n", indentationValues, cri.ID)
+	fmt.Fprintf(&b, "%sNumberOfParticipants: %s,\n", indentationValues, cri.NumberOfParticipants)
+	fmt.Fprintf(&b, "%sTeamScores: %s,\n", indentationValues, cri.TeamScores)
 	fmt.Fprintf(&b, "%s}", indentationEnd)
 
 	return b.String()
@@ -125,9 +125,9 @@ func (cri CompetitionRankingInfo) FormatToString(indentationLevel int) string {
 // NewCompetitionRankingInfo returns a new CompetitionRankingInfo
 func NewCompetitionRankingInfo() CompetitionRankingInfo {
 	return CompetitionRankingInfo{
-		Unknown:  types.NewUInt32(0),
-		Unknown2: types.NewUInt32(0),
-		Unknown3: types.NewList[types.UInt32](),
+		ID:                   types.NewUInt32(0),
+		NumberOfParticipants: types.NewUInt32(0),
+		TeamScores:           types.NewList[types.UInt32](),
 	}
-
 }
+Tous les anciens `Unknown`, `Unknown2` et `Unknown3` ont été supprimés. Le code utilise maintenant les trois champs déclarés dans ta structure.
